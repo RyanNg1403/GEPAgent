@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GEPA cải tiến</title>
+<title>GEPAgent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
@@ -704,9 +704,15 @@
   .s5-split .algo li.st-ctl::marker { color: var(--agent); font-weight: 700; }
   .s5-right { display: flex; flex-direction: column; }
   .s5-right #svg-agent { width: 100%; height: auto; max-height: 640px; }
-  .focus-wrap { flex: 1 1 auto; display: flex; justify-content: center; align-items: center; min-height: 0; }
-  .focus-wrap .algo { width: min(980px, 100%); }
-  .focus-alg li.on { box-shadow: inset 0 0 0 1.8px #d0312d; border-radius: 4px; }
+  .focus-alg li.on { position: relative; }
+  .focus-alg li.on::before {
+    content: ""; position: absolute; inset: -5px -10px -5px -6px; pointer-events: none;
+    border: 1.8px solid #d0312d; border-radius: 6px;
+  }
+  .focus-alg li.ind.on::before { left: 10px; }
+  .focus-alg li.ind2.on::before { left: 26px; }
+  .focus-alg li.on:has(+ li.on)::before { bottom: -1px; border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .focus-alg li.on + li.on::before { top: -1px; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 
   .lb {
     display: inline-flex; align-items: center; justify-content: center;
@@ -719,7 +725,6 @@
   .gap-list li > .lb:first-child { margin: 0 8px 0 0; }
   .pipe { flex: 0 0 auto; margin: 0 0 10px; align-items: center; }
   .pipe svg { width: 100%; max-height: 206px; }
-  .alg-row { grid-template-columns: 1.55fr 1fr; align-items: center; }
   .zoom {
     flex: 0 0 auto; display: flex; align-items: center; gap: 30px;
     padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--rule);
@@ -728,6 +733,12 @@
   .algo.excerpt { flex: 1 1 auto; font-size: 13.2px; line-height: 1.42; padding: 6px 0 7px; }
   .algo.excerpt .algo-head { font-size: 13.6px; padding-bottom: 4px; margin-bottom: 4px; }
   .algo.excerpt li { margin: 2px 0; }
+  .pipe-row { grid-template-columns: 620px 1fr; gap: 34px; align-items: center; }
+  .pipe-left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .pipe-row .pipe { margin: 0; }
+  .pipe-notes .sub-h { margin-bottom: 8px; }
+  .pipe-notes .gap-list li { padding: 6px 0; }
+  .pipe-row .pipe svg { width: 100%; height: auto; max-height: none; display: block; }
   svg g.gp-link { cursor: pointer; }
   svg g.gp-link:hover rect, svg g.gp-link:hover polygon, svg g.gp-link:focus-visible rect, svg g.gp-link:focus-visible polygon { stroke-width: 2.6; }
   .fig-split figure svg { max-height: 390px; }
@@ -761,10 +772,21 @@
     <!-- 2: ORIGINAL GEPA -->
     <section class="slide" data-title-k="st2">
       <h2 data-k="s2_h2"></h2>
-      <figure class="pipe">
-        <svg id="svg-gepa-orig" viewBox="0 0 1160 230" role="img" aria-label="Original GEPA: pick a parent from the Pareto front, run it on a minibatch, gather feedback, rewrite the prompt with one LM call, keep the child if it scores higher on the same minibatch"></svg>
-      </figure>
-      <div class="gepa-split alg-row">
+      <div class="gepa-split pipe-row">
+        <div class="pipe-left">
+          <figure class="pipe">
+            <svg id="svg-gepa-orig" viewBox="0 0 700 352" role="img" aria-label="Original GEPA: pick a parent from the Pareto front, run it on a minibatch, gather feedback, rewrite the prompt with one LM call, keep the child if it scores higher on the same minibatch"></svg>
+          </figure>
+          <div class="pipe-notes">
+            <h3 class="sub-h" data-k="o_h"></h3>
+            <ul class="gap-list">
+              <li><span data-kh="o_n1"></span>
+                <span class="tex" data-tex="\mu_f\bigl(\Phi(x_i), m_i\bigr) = \bigl(\,\mu(\Phi(x_i), m_i),\ \text{feedback}_i\,\bigr)"></span></li>
+              <li data-kh="o_n2"></li>
+              <li data-kh="o_n3"></li>
+            </ul>
+          </div>
+        </div>
         <div class="algo compact">
           <div class="algo-head" data-k="s2_alg_h"></div>
           <div class="algo-io" data-kh="s2_alg_io"></div>
@@ -782,15 +804,6 @@
             <li data-kh="s2_a11" data-plain></li>
           </ol>
         </div>
-        <div>
-          <h3 class="sub-h" data-k="o_h"></h3>
-          <ul class="gap-list">
-            <li><span data-kh="o_n1"></span>
-              <span class="tex" data-tex="\mu_f\bigl(\Phi(x_i), m_i\bigr) = \bigl(\,\mu(\Phi(x_i), m_i),\ \text{feedback}_i\,\bigr)"></span></li>
-            <li data-kh="o_n2"></li>
-            <li data-kh="o_n3"></li>
-          </ul>
-        </div>
       </div>
       <div class="foot">
         <span class="cite">Agrawal et al. (2025 / ICLR 2026), GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (arXiv:2507.19457)</span>
@@ -801,10 +814,19 @@
     <!-- 3: LIMITATIONS ON ALGORITHM 1 -->
     <section class="slide" data-title-k="st3">
       <h2 data-k="l_h2"></h2>
-      <figure class="pipe">
-        <svg id="svg-gepa-lims" viewBox="0 0 1160 230" role="img" aria-label="Original GEPA with its three limitations marked: one LM call per edit with no memory, and noisy accept, parent and stop choices"></svg>
-      </figure>
-      <div class="gepa-split alg-row">
+      <div class="gepa-split pipe-row">
+        <div class="pipe-left">
+          <figure class="pipe">
+            <svg id="svg-gepa-lims" viewBox="0 0 700 352" role="img" aria-label="Original GEPA with its three limitations marked: one LM call per edit with no memory, and noisy accept, parent and stop choices"></svg>
+          </figure>
+          <div class="pipe-notes">
+            <ul class="gap-list lims">
+              <li data-kh="lim1" data-go="5"></li>
+              <li data-kh="lim2" data-go="9"></li>
+              <li data-kh="lim3" data-go="7"></li>
+            </ul>
+          </div>
+        </div>
         <div class="algo compact">
           <div class="algo-head" data-k="s2_alg_h"></div>
           <div class="algo-io" data-kh="s2_alg_io"></div>
@@ -822,13 +844,6 @@
             <li data-kh="s2_a11"></li>
           </ol>
         </div>
-        <div>
-          <ul class="gap-list lims">
-            <li data-kh="lim1" data-go="5"></li>
-            <li data-kh="lim2" data-go="9"></li>
-            <li data-kh="lim3" data-go="7"></li>
-          </ul>
-        </div>
       </div>
       <div class="foot">
         <span class="cite">Agrawal et al. (2025 / ICLR 2026), GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (arXiv:2507.19457)</span>
@@ -836,13 +851,25 @@
       </div>
     </section>
 
-    <!-- 4: IMPROVED GEPA -->
+    <!-- 4: GEPAGENT -->
     <section class="slide" data-title-k="st4">
       <h2 data-k="s9_h2"></h2>
-      <figure class="pipe">
-        <svg id="svg-gepa-impr" viewBox="0 0 1160 230" role="img" aria-label="Improved GEPA: the same flow with a reflection agent and memory, acceptance via Student's t-distribution on a second minibatch, a tie margin in Pareto selection, and an early stop"></svg>
-      </figure>
-      <div class="gepa-split alg-row">
+      <div class="gepa-split pipe-row">
+        <div class="pipe-left">
+          <figure class="pipe">
+            <svg id="svg-gepa-impr" viewBox="0 0 700 352" role="img" aria-label="GEPAgent: the same flow with a reflection agent and memory, acceptance via Student's t-distribution on a second minibatch, a tie margin in Pareto selection, and an early stop"></svg>
+          </figure>
+          <div class="pipe-notes">
+            <h3 class="sub-h" data-k="i_h"></h3>
+            <ul class="gap-list fixes">
+              <li data-kh="fix1" data-go="5"></li>
+              <li data-kh="fix2" data-go="7"></li>
+              <li data-kh="fix3" data-go="9"></li>
+              <li data-kh="fix4" data-go="11"></li>
+              <li data-kh="fix5" data-go="13"></li>
+            </ul>
+          </div>
+        </div>
         <div class="algo compact">
           <div class="algo-head" data-k="s9_alg_h"></div>
           <div class="algo-io" data-kh="s9_alg_io"></div>
@@ -861,16 +888,6 @@
             <li data-kh="s9_a12"></li>
           </ol>
         </div>
-        <div>
-          <h3 class="sub-h" data-k="i_h"></h3>
-          <ul class="gap-list fixes">
-            <li data-kh="fix1" data-go="5"></li>
-            <li data-kh="fix2" data-go="7"></li>
-            <li data-kh="fix3" data-go="9"></li>
-            <li data-kh="fix4" data-go="11"></li>
-            <li data-kh="fix5" data-go="13"></li>
-          </ul>
-        </div>
       </div>
       <div class="foot">
         <span class="cite" data-kh="s9_foot"></span>
@@ -881,10 +898,10 @@
     <!-- 5: REFLECTION AGENT IN THE IMPROVED FLOW -->
     <section class="slide" data-title-k="st5f">
       <h2 data-k="f_agent_h2"></h2>
-      <figure class="pipe">
-        <svg id="svg-f-agent" viewBox="0 0 1160 230" role="img" aria-label="Improved GEPA with the reflection agent step highlighted"></svg>
-      </figure>
-      <div class="focus-wrap">
+      <div class="gepa-split pipe-row">
+        <figure class="pipe">
+          <svg id="svg-f-agent" viewBox="0 0 700 352" role="img" aria-label="GEPAgent with the reflection agent step highlighted"></svg>
+        </figure>
         <div class="algo compact focus-alg">
           <div class="algo-head" data-k="s9_alg_h"></div>
           <div class="algo-io" data-kh="s9_alg_io"></div>
@@ -942,10 +959,10 @@
     <!-- 7: MEM IN THE IMPROVED FLOW -->
     <section class="slide" data-title-k="st6f">
       <h2 data-k="f_mem_h2"></h2>
-      <figure class="pipe">
-        <svg id="svg-f-mem" viewBox="0 0 1160 230" role="img" aria-label="Memory in the improved GEPA: highlighted step"></svg>
-      </figure>
-      <div class="focus-wrap">
+      <div class="gepa-split pipe-row">
+        <figure class="pipe">
+          <svg id="svg-f-mem" viewBox="0 0 700 352" role="img" aria-label="Memory in GEPAgent: highlighted step"></svg>
+        </figure>
         <div class="algo compact focus-alg">
           <div class="algo-head" data-k="s9_alg_h"></div>
           <div class="algo-io" data-kh="s9_alg_io"></div>
@@ -991,10 +1008,10 @@
     <!-- 9: ACCEPT IN THE IMPROVED FLOW -->
     <section class="slide" data-title-k="st7f">
       <h2 data-k="f_accept_h2"></h2>
-      <figure class="pipe">
-        <svg id="svg-f-accept" viewBox="0 0 1160 230" role="img" aria-label="Acceptance via Student's t-distribution in the improved GEPA: highlighted step"></svg>
-      </figure>
-      <div class="focus-wrap">
+      <div class="gepa-split pipe-row">
+        <figure class="pipe">
+          <svg id="svg-f-accept" viewBox="0 0 700 352" role="img" aria-label="Acceptance via Student's t-distribution in GEPAgent: highlighted step"></svg>
+        </figure>
         <div class="algo compact focus-alg">
           <div class="algo-head" data-k="s9_alg_h"></div>
           <div class="algo-io" data-kh="s9_alg_io"></div>
@@ -1054,10 +1071,10 @@
     <!-- 11: TIE IN THE IMPROVED FLOW -->
     <section class="slide" data-title-k="st8f">
       <h2 data-k="f_tie_h2"></h2>
-      <figure class="pipe">
-        <svg id="svg-f-tie" viewBox="0 0 1160 230" role="img" aria-label="The tie margin in the improved GEPA: highlighted step"></svg>
-      </figure>
-      <div class="focus-wrap">
+      <div class="gepa-split pipe-row">
+        <figure class="pipe">
+          <svg id="svg-f-tie" viewBox="0 0 700 352" role="img" aria-label="The tie margin in GEPAgent: highlighted step"></svg>
+        </figure>
         <div class="algo compact focus-alg">
           <div class="algo-head" data-k="s9_alg_h"></div>
           <div class="algo-io" data-kh="s9_alg_io"></div>
@@ -1109,10 +1126,10 @@
     <!-- 13: STOP IN THE IMPROVED FLOW -->
     <section class="slide" data-title-k="st9f">
       <h2 data-k="f_stop_h2"></h2>
-      <figure class="pipe">
-        <svg id="svg-f-stop" viewBox="0 0 1160 230" role="img" aria-label="Early stop in the improved GEPA: highlighted step"></svg>
-      </figure>
-      <div class="focus-wrap">
+      <div class="gepa-split pipe-row">
+        <figure class="pipe">
+          <svg id="svg-f-stop" viewBox="0 0 700 352" role="img" aria-label="Early stop in GEPAgent: highlighted step"></svg>
+        </figure>
         <div class="algo compact focus-alg">
           <div class="algo-head" data-k="s9_alg_h"></div>
           <div class="algo-io" data-kh="s9_alg_io"></div>
@@ -1198,7 +1215,7 @@
         <div class="kp-item kp-judge" data-kh="s12_k2"></div>
       </div>
       <figure class="results-fig">
-        <svg id="svg-results-conv" viewBox="0 0 1160 390" role="img" aria-label="Best Pareto-set score against rollouts used. TutorBench: improved GEPA reaches its best score after about 950 rollouts and stops at 1,785; original GEPA keeps improving slowly until about 3,500 rollouts and runs to 5,040. IFBench: improved GEPA reaches its best score after about 1,080 rollouts and stops at 2,580; original GEPA reaches a lower best at about 1,660 rollouts and runs to 3,900."></svg>
+        <svg id="svg-results-conv" viewBox="0 0 1160 390" role="img" aria-label="Best Pareto-set score against rollouts used. TutorBench: GEPAgent reaches its best score after about 950 rollouts and stops at 1,785; original GEPA keeps improving slowly until about 3,500 rollouts and runs to 5,040. IFBench: GEPAgent reaches its best score after about 1,080 rollouts and stops at 2,580; original GEPA reaches a lower best at about 1,660 rollouts and runs to 3,900."></svg>
       </figure>
       <div class="foot">
         <span class="cite"></span>
@@ -1242,7 +1259,7 @@
   // Keep English terms Vietnamese CS students say: prompt, tool, trace, minibatch, candidate,
   // parent, child, agent, reflection, rollout, mutation, Pareto front, test.
   const S = {
-    docTitle: ["GEPA cải tiến", "Improved GEPA"],
+    docTitle: ["GEPAgent", "GEPAgent"],
     st1: ["Bìa", "Title"],
     st2: [
       "GEPA gốc",
@@ -1257,8 +1274,8 @@
       "Reflection agent",
     ],
     st5f: [
-      "Reflection agent trong GEPA cải tiến",
-      "The reflection agent in the improved GEPA",
+      "Reflection agent trong GEPAgent",
+      "The reflection agent in GEPAgent",
     ],
     st6: [
       "Memory",
@@ -1276,20 +1293,20 @@
       "Early stop",
       "Early stop",
     ],
-    st6f: ["Memory trong GEPA cải tiến", "Memory in the improved GEPA"],
-    f_mem_h2: ["Memory trong GEPA cải tiến", "Memory in the improved GEPA"],
-    st7f: ["Student's t-distribution trong GEPA cải tiến", "Student's t-distribution in the improved GEPA"],
-    f_accept_h2: ["Student's t-distribution trong GEPA cải tiến", "Student's t-distribution in the improved GEPA"],
-    st8f: ["Tie margin trong GEPA cải tiến", "The tie margin in the improved GEPA"],
-    f_tie_h2: ["Tie margin trong GEPA cải tiến", "The tie margin in the improved GEPA"],
-    st9f: ["Early stop trong GEPA cải tiến", "Early stop in the improved GEPA"],
-    f_stop_h2: ["Early stop trong GEPA cải tiến", "Early stop in the improved GEPA"],
+    st6f: ["Memory trong GEPAgent", "Memory in GEPAgent"],
+    f_mem_h2: ["Memory trong GEPAgent", "Memory in GEPAgent"],
+    st7f: ["Student's t-distribution trong GEPAgent", "Student's t-distribution in GEPAgent"],
+    f_accept_h2: ["Student's t-distribution trong GEPAgent", "Student's t-distribution in GEPAgent"],
+    st8f: ["Tie margin trong GEPAgent", "The tie margin in GEPAgent"],
+    f_tie_h2: ["Tie margin trong GEPAgent", "The tie margin in GEPAgent"],
+    st9f: ["Early stop trong GEPAgent", "Early stop in GEPAgent"],
+    f_stop_h2: ["Early stop trong GEPAgent", "Early stop in GEPAgent"],
     st10: ["Kết quả: rollout, chi phí, điểm test", "Results: rollouts, cost, test score"],
     st11: ["Kết quả: chọn lọc candidate", "Results: candidate selection"],
     st12: ["Kết quả: hội tụ", "Results: convergence"],
 
     // 1 — Title
-    s1_h1: ["GEPA cải tiến: Reflection Agent và cách xử lý noise", "Improved GEPA: A Reflection Agent and Noise-Aware Decisions"],
+    s1_h1: ["GEPAgent: Reflection Agent và cách xử lý noise", "GEPAgent: A Reflection Agent and Noise-Aware Decisions"],
     s1_sub: [
       "Reflection agent, chấp nhận child theo Student's t-distribution và tie margin trong chọn lọc Pareto.",
       "The reflection agent, keeping a child with Student's t-distribution, and the tie margin for picking parents.",
@@ -1352,8 +1369,8 @@
     ],
 
     st4: [
-      "GEPA cải tiến",
-      "Improved GEPA",
+      "GEPAgent",
+      "GEPAgent",
     ],
     o_h: [
       "Ký hiệu",
@@ -1411,7 +1428,7 @@
       "<span class='lb lb-d'>2</span><strong>Early stop</strong> khi K mutation liên tiếp không cải thiện (dòng 3)",
       "<span class='lb lb-d'>2</span><strong>Early stop</strong> after K mutations without improvement (line 3)",
     ],
-    f_agent_h2: ["Reflection agent trong GEPA cải tiến", "The reflection agent in the improved GEPA"],
+    f_agent_h2: ["Reflection agent trong GEPAgent", "The reflection agent in GEPAgent"],
     z_agent: [
       "Thuật toán 3 · xử lý hạn chế <span class='lb lb-a'>1</span>",
       "Algorithm 3 · addresses limitation <span class='lb lb-a'>1</span>",
@@ -1549,10 +1566,10 @@
 
     // 9 — Complete algorithm
     s9_h2: [
-      "GEPA cải tiến",
-      "The Improved GEPA",
+      "GEPAgent",
+      "GEPAgent",
     ],
-    s9_alg_h: ["Thuật toán 3 · GEPA cải tiến", "Algorithm 3 · Improved GEPA"],
+    s9_alg_h: ["Thuật toán 3 · GEPAgent", "Algorithm 3 · GEPAgent"],
     s9_alg_io: [
       "<b>Đầu vào:</b> system Φ, 𝒟<sub>train</sub>, metric μ, feedback function μ<sub>f</sub>, budget B; <span class='hl-d'>α, ε, K</span>.",
       "<b>Input:</b> system Φ, 𝒟<sub>train</sub>, metric μ, feedback function μ<sub>f</sub>, budget B; <span class='hl-d'>α, ε, K</span>.",
@@ -1621,8 +1638,8 @@
     // 16 — Results: candidate selection (both benchmarks)
     s11_h2: ["Kết quả: chọn lọc candidate", "Results: candidate selection"],
     s11_k1: [
-      "GEPA cải tiến giữ ít candidate hơn và có Pareto front nhỏ hơn trên cả hai benchmark.",
-      "Improved GEPA keeps fewer candidates and has a smaller Pareto front on both benchmarks.",
+      "GEPAgent giữ ít candidate hơn và có Pareto front nhỏ hơn trên cả hai benchmark.",
+      "GEPAgent keeps fewer candidates and has a smaller Pareto front on both benchmarks.",
     ],
     s11_k2: [
       "Bước giữ child bằng phân phối Student's t chống nhiễu minibatch: không giữ child chỉ nhờ may mắn trên minibatch.",
@@ -1630,8 +1647,8 @@
     ],
     s12_h2: ["Kết quả: hội tụ", "Results: convergence"],
     s12_k1: [
-      "GEPA cải tiến cải thiện nhanh và đạt điểm cao nhất sau ít rollout hơn.",
-      "Improved GEPA improves quickly and reaches its best score after fewer rollouts.",
+      "GEPAgent cải thiện nhanh và đạt điểm cao nhất sau ít rollout hơn.",
+      "GEPAgent improves quickly and reaches its best score after fewer rollouts.",
     ],
     s12_k2: [
       "Ít rollout hơn nhờ cơ chế chọn lọc tốt hơn và dừng sớm hơn.",
@@ -1838,7 +1855,7 @@
     arrow(`M${X[1] - R - 3},${y2} H${X[0] - 58} V${y1} H${X[0] - R - 4}`, "ink", { "stroke-dasharray": "5 4", "stroke-width": 1.4 });
     el(svg, "text", { x: X[0] - 66, y: (y1 + y2) / 2, "text-anchor": "middle", class: "note",
       transform: `rotate(-90 ${X[0] - 66} ${(y1 + y2) / 2})` }, t("lần mutation sau", "next mutation"));
-    heading(592, t("GEPA cải tiến: reflection agent", "Improved GEPA: reflection agent"), A);
+    heading(592, t("GEPAgent: reflection agent", "GEPAgent: reflection agent"), A);
   }
 
   // MEMORY.md grows by one lesson per mutation: each mutation reads the whole file,
@@ -1915,7 +1932,7 @@
     addMarkers(svg, "mbc");
     const panels = [
       { x: 0, title: t("GEPA gốc", "Original GEPA"), impr: false },
-      { x: 320, title: t("GEPA cải tiến", "Improved GEPA"), impr: true },
+      { x: 320, title: t("GEPAgent", "GEPAgent"), impr: true },
     ];
     const yE = 52, yA = 104, bw = 46, bh = 30;
     const box = (x, yc, label, color, soft) => {
@@ -2014,7 +2031,7 @@
       },
       {
         x: 320, w: 246, useTie: true,
-        title: t("GEPA cải tiến (có δ_tie)", "Improved GEPA (with δ_tie)"),
+        title: t("GEPAgent (có δ_tie)", "GEPAgent (with δ_tie)"),
         cap1: t("Φ_2 nằm trong vùng δ_tie", "Φ_2 falls inside δ_tie band"),
         cap2: t("→ cả Φ_1 và Φ_2 vào front", "→ both Φ_1 & Φ_2 enter front"),
         capColor: C.tutor,
@@ -2190,7 +2207,7 @@
     return {
       seed: { key: "seed", label: t("Seed prompt", "Starting prompt"), color: C.faint },
       orig: { key: "orig", label: t("GEPA gốc", "Original GEPA"), color: C.course },
-      impr: { key: "impr", label: t("GEPA cải tiến", "Improved GEPA"), color: C.tutor },
+      impr: { key: "impr", label: t("GEPAgent", "GEPAgent"), color: C.tutor },
     };
   }
 
@@ -2364,35 +2381,19 @@
   }
 
   // =========================================================================
-  // GEPA flow (after Agrawal et al., 2025). impr draws the improved GEPA;
-  // focus rings the named parts; crop zooms to [x, y, w, h].
-  // =========================================================================
-  function drawGepa(svgId, { impr = false, lims = false, focus = null, crop = null, badges = false, links = false } = {}) {
+  // GEPA flow (after Agrawal et al., 2025) as one loop: start, pool, stop check, parent choice,
+  // propose (rollout, feedback, reflection), score, accept or discard, back to the pool.
+  // impr draws GEPAgent; lims marks the limits of the original; focus rings named parts.
+  function drawGepa(svgId, { impr = false, lims = false, focus = null, badges = false, links = false } = {}) {
     const svg = document.getElementById(svgId);
     if (!svg) return;
     svg.innerHTML = "";
     const pfx = svgId;
     addMarkers(svg, pfx);
-    const vb = crop || [0, 0, 1160, 230];
-    svg.setAttribute("viewBox", vb.join(" "));
-    if (crop) {
-      svg.style.width = `${Math.round(vb[2] * 0.92)}px`;
-      svg.style.height = `${Math.round(vb[3] * 0.92)}px`;
-    }
-    const A = C.agent, J = C.judge;
+    svg.setAttribute("viewBox", "0 0 700 352");
+    const A = C.agent, J = C.judge, CARD = "#fff";
     const hi = impr || lims;
     const GO = { pareto: "11", reflect: "5", memory: "7", accept: "9", stop: "13" };
-    // focus: ring the named parts in their own colour; nothing else changes
-    const R = "#d0312d";
-    const RING = {
-      reflect: [[R, 858, 131, 278, 66]], memory: [[R, 857, 189, 90, 36]],
-      accept: [[R, "636,0 727,46 636,92 545,46"], [R, 766, 14, 194, 64]],
-      pareto: [[R, 6, 106, 236, 122]], stop: [[R, 967, 2, 188, 46]],
-    };
-    const rings = (focus || []).flatMap((k) => RING[k] || []);
-    const ring = ([c, x, y, w, h], attrs) => typeof x === "string"
-      ? el(svg, "polygon", { points: x, "stroke-linejoin": "round", ...attrs })
-      : el(svg, "rect", { x, y, width: w, height: h, rx: 11, ...attrs });
     const part = (key) => {
       const g = el(svg, "g");
       if (links && GO[key]) {
@@ -2404,121 +2405,134 @@
     };
     const txt = (g, x, y, str, size, color = C.ink, weight = 400, anchor = "middle") =>
       subText(g, x, y, str, { "text-anchor": anchor, style: `font-size:${size}px; font-weight:${weight}; fill:${color}` });
-    const box = (g, x, y, w, h, { stroke = C.ink, fill = "#fff", sw = 1.3, rx = 6 } = {}) =>
+    const box = (g, x, y, w, h, { stroke = C.ink, fill = CARD, sw = 1.3, rx = 6 } = {}) =>
       el(g, "rect", { x, y, width: w, height: h, rx, fill, stroke, "stroke-width": sw });
-    const halo = (g, x, y, str, color, size = 11) =>
-      el(g, "text", { x, y, "text-anchor": "middle", class: "halo-txt", style: `font-size:${size}px; font-weight:600; fill:${color}` }, str);
+    const diamond = (g, cx, cy, hw, hh, stroke, fill, sw) =>
+      el(g, "polygon", { points: `${cx},${cy - hh} ${cx + hw},${cy} ${cx},${cy + hh} ${cx - hw},${cy}`, fill, stroke, "stroke-width": sw, "stroke-linejoin": "round" });
+    const tag = (g, x, y, str, color, anchor = "start") => txt(g, x, y, str, 10.5, color, 600, anchor);
+    const jS = hi ? J : C.ink, jF = hi ? C.judgeSoft : CARD, jW = hi ? 1.6 : 1.3;
 
-    // Candidate pool 𝒫
+    // start and candidate pool
     const gPool = part("pool");
-    box(gPool, 12, 12, 224, 68, { rx: 7 });
-    el(gPool, "line", { x1: 42, y1: 33, x2: 30, y2: 59, stroke: C.faint, "stroke-width": 1.2 });
-    el(gPool, "line", { x1: 42, y1: 33, x2: 54, y2: 59, stroke: C.faint, "stroke-width": 1.2 });
-    [[42, 33, C.ink, "#fff"], [30, 59, C.tutor, C.tutorSoft], [54, 59, C.tutor, C.tutorSoft]].forEach(([cx, cy, st, fl]) =>
-      el(gPool, "circle", { cx, cy, r: 6, fill: fl, stroke: st, "stroke-width": 1.3 }));
-    txt(gPool, 74, 40, t("Tập candidate 𝒫", "Candidate pool 𝒫"), 12.5, C.ink, 600, "start");
-    txt(gPool, 74, 59, t("Khởi tạo [Φ] · điểm S", "Starts as [Φ] · scores S"), 10.8, C.muted, 400, "start");
-    arrow(gPool, "M124,80 V110", pfx, "dark", { width: 1.4 });
+    box(gPool, 22, 8, 146, 26, { sw: 1.5, rx: 13 });
+    txt(gPool, 95, 25, t("Bắt đầu: prompt gốc Φ", "Start: seed prompt Φ"), 11, C.ink, 600);
+    arrow(gPool, "M95,34 V60", pfx, "dark", { width: 1.4 });
+    box(gPool, 15, 62, 160, 48, { rx: 7 });
+    el(gPool, "line", { x1: 34, y1: 76, x2: 27, y2: 94, stroke: C.faint, "stroke-width": 1.1 });
+    el(gPool, "line", { x1: 34, y1: 76, x2: 41, y2: 94, stroke: C.faint, "stroke-width": 1.1 });
+    [[34, 76, C.ink, "#fff"], [27, 94, C.tutor, C.tutorSoft], [41, 94, C.tutor, C.tutorSoft]].forEach(([cx, cy, st, fl]) =>
+      el(gPool, "circle", { cx, cy, r: 4.6, fill: fl, stroke: st, "stroke-width": 1.2 }));
+    txt(gPool, 54, 82, t("Tập candidate 𝒫", "Candidate pool 𝒫"), 12, C.ink, 600, "start");
+    txt(gPool, 54, 98, t("Khởi tạo [Φ] · điểm S", "Starts as [Φ] · scores S"), 10, C.muted, 400, "start");
 
-    // Accept or discard Φ′
-    const gBr = part("branch");
-    box(gBr, 304, 8, 196, 28, { stroke: C.drop, fill: C.dropSoft, sw: 1.2, rx: 5 });
-    txt(gBr, 402, 26, t("Loại Φ′", "Discard Φ′"), 11.5, C.drop, 600);
-    box(gBr, 304, 44, 196, 42, { stroke: C.tutor, fill: C.tutorSoft, rx: 5 });
-    txt(gBr, 402, 60, t("Thêm Φ′ vào 𝒫", "Add Φ′ to 𝒫"), 11.5, C.tutor, 600);
-    txt(gBr, 402, 78, t("tính S_{Φ′} trên 𝒟_pareto", "compute S_{Φ′} on 𝒟_pareto"), 10.5, C.ink);
-    el(gBr, "path", { d: "M304,22 H268 V65 M304,65 H268", fill: "none", stroke: C.ink, "stroke-width": 1.3 });
-    arrow(gBr, "M268,46 H238", pfx, "dark", { width: 1.4 });
-    arrow(gBr, "M610,22 H502", pfx, "drop", { width: 1.35 });
-    halo(gBr, 545, 17, t("Không", "No"), C.drop);
-    arrow(gBr, "M597,64 H502", pfx, "tutor", { width: 1.35 });
-    halo(gBr, 545, 59, t("Có", "Yes"), C.tutor);
-
-    // Score Φ_k and Φ′, then the accept test
-    const gAcc = part("accept");
-    const aC = hi ? J : C.ink;
-    el(gAcc, "polygon", { points: "636,10 714,46 636,82 558,46", fill: hi ? C.judgeSoft : "#fff", stroke: aC, "stroke-width": hi ? 1.7 : 1.3 });
-    txt(gAcc, 636, 42, impr ? "Student's t" : t("Chấp nhận Φ′?", "Accept Φ′?"), 11.2, aC, 600);
-    txt(gAcc, 636, 59, impr ? "d̄ > t·s_d/√b" : "σ′ > σ", 10.8, hi ? J : C.muted, hi ? 600 : 400);
-    box(gAcc, 774, 22, 178, 48, { stroke: aC, fill: hi ? C.judgeSoft : "#fff", sw: hi ? 1.6 : 1.3 });
-    txt(gAcc, 863, 42, t("Chấm Φ_k và Φ′", "Score Φ_k and Φ′"), 12, aC, 600);
-    txt(gAcc, 863, 60, impr ? t("trên ℳ′", "on ℳ′") : t("trên chính ℳ", "on the same ℳ"), 10.5, hi ? C.ink : C.muted);
-    arrow(gAcc, "M774,46 H716", pfx, "dark", { width: 1.4 });
-
-    // Stop condition and final pick
+    // stop check, with the final pick as the way out
     const gStop = part("stop");
-    const sC = hi ? J : C.ink;
-    box(gStop, 974, 8, 174, 34, { stroke: hi ? J : C.rule, fill: hi ? C.judgeSoft : C.paper, sw: hi ? 1.5 : 1.1, rx: 5 });
-    box(gStop, 974, 48, 174, 36, { stroke: C.rule, fill: C.paper, sw: 1.1, rx: 5 });
-    txt(gStop, 1061, 22, t("Điều kiện dừng", "Stop"), 10.4, sC, 600);
-    txt(gStop, 1061, 35, impr ? t("Hết budget B hoặc không cải thiện", "Budget B spent or no improvement") : t("Hết budget B", "Budget B spent"), 9.8, C.ink);
-    txt(gStop, 1061, 62, t("Chọn Φ*", "Final pick Φ*"), 10.4, C.ink, 600);
-    txt(gStop, 1061, 76, t("TB cao nhất trên 𝒟_pareto", "Best mean on 𝒟_pareto"), 9.8, C.muted);
+    arrow(gStop, "M175,86 H200", pfx, "dark", { width: 1.4 });
+    diamond(gStop, 240, 86, 38, 27, jS, jF, jW);
+    txt(gStop, 240, 90, t("Dừng?", "Stop?"), 12, jS, 600);
+    arrow(gStop, "M278,86 H316", pfx, "dark", { width: 1.4 });
+    tag(gStop, 297, 79, t("Không", "No"), C.ink, "middle");
+    arrow(gStop, "M240,113 V158", pfx, "dark", { width: 1.4 });
+    if (impr) {
+      tag(gStop, 254, 134, t("Hết budget B hoặc", "Budget B spent or"), C.muted);
+      tag(gStop, 254, 148, t("không cải thiện", "no improvement"), C.muted);
+    } else tag(gStop, 254, 140, t("Hết budget B", "Budget B spent"), C.muted);
+    box(gStop, 176, 160, 128, 40, { sw: 1.5, rx: 14 });
+    txt(gStop, 240, 177, t("Kết thúc: chọn Φ*", "End: final pick Φ*"), 11, C.ink, 600);
+    txt(gStop, 240, 192, t("TB cao nhất trên 𝒟_pareto", "Best mean on 𝒟_pareto"), 9.6, C.muted);
 
     // Pareto filtering
     const gPar = part("pareto");
-    box(gPar, 12, 112, 224, 110, { stroke: hi ? J : C.ink, fill: hi ? C.judgeSoft : "#fff", sw: hi ? 1.7 : 1.3, rx: 7 });
-    txt(gPar, 124, impr ? 146 : 156, "Pareto filtering", 12.5, hi ? J : C.ink, 600);
-    txt(gPar, 124, impr ? 168 : 178, t("Chọn parent Φ_k từ Pareto front", "Pick parent Φ_k from the Pareto front"), 10.8, C.muted);
-    if (impr) txt(gPar, 124, 192, t("với tie margin δ_tie", "with tie margin δ_tie"), 10.8, J, 600);
+    box(gPar, 318, 56, 130, 60, { stroke: jS, fill: jF, sw: hi ? 1.7 : 1.3, rx: 7 });
+    txt(gPar, 383, impr ? 75 : 81, "Pareto filtering", 12, jS, 600);
+    txt(gPar, 383, impr ? 91 : 98, t("chọn parent Φ_k", "pick parent Φ_k"), 10.5, C.muted);
+    if (impr) txt(gPar, 383, 107, t("với tie margin δ_tie", "with tie margin δ_tie"), 10.5, J, 600);
 
-    // Propose a new candidate
+    // propose a new candidate
     const gProp = part("propose");
-    arrow(gProp, "M236,164 H302", pfx, "dark", { width: 1.4 });
-    txt(gProp, 269, 155, "Φ_k", 11.5, C.ink, 600);
-    box(gProp, 304, 112, 844, 110, { stroke: "#d8ccb0", fill: "#faf6ec", rx: 8 });
-    txt(gProp, 320, 129, t("Đề xuất candidate mới", "Propose a new candidate"), 11.5, C.ink, 600, "start");
-    box(gProp, 320, 137, 224, 54, { stroke: C.rule, sw: 1.2 });
-    txt(gProp, 432, 158, "Rollout", 12, C.ink, 600);
-    txt(gProp, 432, 177, impr ? t("Chạy Φ_k trên ℳ ⊂ 𝒟_feedback", "Run Φ_k on ℳ ⊂ 𝒟_feedback") : t("Chạy Φ_k trên ℳ ⊂ 𝒟_feedback", "Run Φ_k on ℳ ⊂ 𝒟_feedback"), 10.5, C.muted);
-    arrow(gProp, "M544,164 H574", pfx, "dark", { width: 1.35 });
-    box(gProp, 576, 137, 256, 54, { stroke: C.rule, sw: 1.2 });
-    txt(gProp, 704, 158, "Feedback μ_f", 12, C.ink, 600);
-    txt(gProp, 704, 177, "scores, feedbacks, traces", 10.5, C.muted);
-    arrow(gProp, "M832,164 H862", pfx, "dark", { width: 1.35 });
+    box(gProp, 480, 40, 210, 260, { stroke: "#d8ccb0", fill: "#faf6ec", rx: 9 });
+    arrow(gProp, "M448,86 H493", pfx, "dark", { width: 1.4 });
+    tag(gProp, 464, 79, "Φ_k", C.ink, "middle");
+    txt(gProp, 491, 55, t("Đề xuất candidate mới", "Propose a new candidate"), 11, C.ink, 600, "start");
+    box(gProp, 495, 62, 180, 48, { stroke: C.rule, sw: 1.2 });
+    txt(gProp, 585, 82, "Rollout", 12, C.ink, 600);
+    txt(gProp, 585, 98, t("Chạy Φ_k trên ℳ ⊂ 𝒟_feedback", "Run Φ_k on ℳ ⊂ 𝒟_feedback"), 10.5, C.muted);
+    arrow(gProp, "M585,110 V144", pfx, "dark", { width: 1.35 });
+    box(gProp, 495, 146, 180, 48, { stroke: C.rule, sw: 1.2 });
+    txt(gProp, 585, 166, "Feedback μ_f", 12, C.ink, 600);
+    txt(gProp, 585, 182, "scores, feedbacks, traces", 10.5, C.muted);
+    arrow(gProp, "M585,194 V228", pfx, "dark", { width: 1.35 });
 
-    // Reflection: one LM call, or the agent with its replay loop
+    // reflection: one LM call, or the agent
     const gRef = part("reflect");
-    box(gRef, 864, 137, 266, 54, { stroke: hi ? A : C.rule, fill: hi ? C.agentSoft : "#fff", sw: hi ? 1.7 : 1.2 });
-    if (!impr) {
-      txt(gRef, 997, 158, "UpdatePrompt", 12, lims ? A : C.ink, 600);
-      txt(gRef, 997, 177, t("1 lần gọi LLM viết lại π_j", "One LM call rewrites π_j"), 10.5, lims ? C.ink : C.muted);
-      if (lims) txt(gRef, 997, 212, t("chỉ thấy parent hiện tại, không có memory", "sees only the current parent, no memory"), 10, A, 600);
+    box(gRef, 495, 230, 180, 48, { stroke: hi ? A : C.rule, fill: hi ? C.agentSoft : CARD, sw: hi ? 1.7 : 1.2 });
+    if (impr) {
+      txt(gRef, 585, 250, "AgenticReflect", 12, A, 600);
+      txt(gRef, 585, 266, t("đọc · sửa · chạy lại ℳ", "read · edit · rerun ℳ"), 10.5, C.ink);
     } else {
-      txt(gRef, 997, 158, "AgenticReflect", 12, A, 600);
-      txt(gRef, 997, 177, t("Reflection agent: đọc · sửa · chạy lại ℳ", "Reflection agent: read · edit · rerun ℳ"), 10.5, C.ink);
-      arrow(gRef, "M1046,191 V199 Q1046,204 1041,204 H953 Q948,204 948,199 V193", pfx, "agent", { width: 1.4 });
-      txt(gRef, 954, 217, t("chạy lại trước khi submit", "rerun before submit"), 9.8, A, 600, "start");
+      txt(gRef, 585, 250, "UpdatePrompt", 12, lims ? A : C.ink, 600);
+      txt(gRef, 585, 266, t("1 lần gọi LLM viết lại π_j", "One LM call rewrites π_j"), 10.5, lims ? C.ink : C.muted);
+      if (lims) txt(gRef, 585, 292, t("chỉ thấy parent hiện tại, không có memory", "sees only the current parent, no memory"), 9.6, A, 600);
     }
 
-    // Memory: written after each verdict, read by the agent
+    // score Φ_k and Φ′, then the accept test
+    const gAcc = part("accept");
+    arrow(gAcc, "M495,254 H450", pfx, "tutor", { width: 1.5 });
+    tag(gAcc, 472, 246, "Φ′", C.tutor, "middle");
+    box(gAcc, 318, 230, 130, 48, { stroke: jS, fill: jF, sw: jW });
+    txt(gAcc, 383, 250, t("Chấm Φ_k và Φ′", "Score Φ_k and Φ′"), 12, jS, 600);
+    txt(gAcc, 383, 266, impr ? t("trên ℳ′", "on ℳ′") : t("trên chính ℳ", "on the same ℳ"), 10.5, hi ? C.ink : C.muted);
+    arrow(gAcc, "M318,254 H155", pfx, "dark", { width: 1.4 });
+    diamond(gAcc, 95, 254, 58, 32, jS, jF, hi ? 1.7 : 1.3);
+    txt(gAcc, 95, 250, impr ? "Student's t" : t("Chấp nhận Φ′?", "Accept Φ′?"), impr ? 11 : 10.4, jS, 600);
+    txt(gAcc, 95, 265, impr ? "d̄ > t·s_d/√b" : "σ′ > σ", 10.5, hi ? J : C.muted, hi ? 600 : 400);
+
+    // accept or discard
+    const gBr = part("branch");
+    arrow(gBr, "M95,222 V196", pfx, "tutor", { width: 1.35 });
+    tag(gBr, 103, 213, t("Có", "Yes"), C.tutor);
+    box(gBr, 26, 146, 138, 48, { stroke: C.tutor, fill: C.tutorSoft, rx: 6 });
+    txt(gBr, 95, 166, t("Thêm Φ′ vào 𝒫", "Add Φ′ to 𝒫"), 12, C.tutor, 600);
+    txt(gBr, 95, 182, t("tính S_{Φ′} trên 𝒟_pareto", "compute S_{Φ′} on 𝒟_pareto"), 10, C.ink);
+    arrow(gBr, "M95,146 V112", pfx, "dark", { width: 1.4 });
+    arrow(gBr, "M95,286 V310", pfx, "drop", { width: 1.35 });
+    tag(gBr, 103, 302, t("Không", "No"), C.drop);
+    box(gBr, 40, 312, 110, 28, { stroke: C.drop, fill: C.dropSoft, sw: 1.2, rx: 5 });
+    txt(gBr, 95, 330, t("Loại Φ′", "Discard Φ′"), 11.5, C.drop, 600);
+
+    // memory: written after each verdict, read by the agent
     if (impr) {
       const gMem = part("memory");
-      box(gMem, 864, 196, 76, 22, { stroke: A, fill: C.agentSoft, sw: 1.5, rx: 5 });
-      txt(gMem, 902, 211, "Memory", 10.5, A, 600);
-      arrow(gMem, "M636,82 V100 H850 V207 H862", pfx, "agent", { dash: "4 3", width: 1.25 });
-      halo(gMem, 744, 96, "verdict → lesson", A, 10);
+      arrow(gMem, "M383,278 V310", pfx, "agent", { dash: "4 3", width: 1.3 });
+      tag(gMem, 391, 298, "verdict → lesson", A);
+      box(gMem, 335, 312, 96, 28, { stroke: A, fill: C.agentSoft, sw: 1.5, rx: 5 });
+      txt(gMem, 383, 330, "Memory", 11.5, A, 600);
+      arrow(gMem, "M431,326 H585 V280", pfx, "agent", { dash: "4 3", width: 1.3 });
     }
 
-    // Φ′ goes to scoring
-    const gOut = part("out");
-    arrow(gOut, "M964,137 V96 H863 V72", pfx, "tutor", { width: 1.5 });
-    halo(gOut, 916, 92, "Φ′", C.tutor, 11.5);
-
-    rings.forEach((r) => ring(r, { fill: "none", stroke: r[0], "stroke-width": 2.6 }));
+    // focus: ring the named parts; nothing else changes
+    const R = "#d0312d";
+    const RING = {
+      reflect: [[488, 223, 194, 62]], memory: [[328, 305, 110, 42]],
+      accept: [["95,212 165,254 95,296 25,254"], [311, 223, 144, 62]],
+      pareto: [[311, 49, 144, 74]], stop: [["240,49 290,86 240,123 190,86"], [248, 121, 110, 34]],
+    };
+    (focus || []).flatMap((k) => RING[k] || []).forEach(([x, y, w, h]) => typeof x === "string"
+      ? el(svg, "polygon", { points: x, fill: "none", stroke: R, "stroke-width": 2.4, "stroke-linejoin": "round" })
+      : el(svg, "rect", { x, y, width: w, height: h, rx: 9, fill: "none", stroke: R, "stroke-width": 2.4 }));
 
     if (badges && hi) {
       const badge = (x, y, n, color) => {
         const g = el(svg, "g");
-        el(g, "circle", { cx: x, cy: y, r: 9, fill: color, stroke: C.paper, "stroke-width": 1.6 });
-        el(g, "text", { x, y: y + 3.6, "text-anchor": "middle", style: "font-size:10.5px; font-weight:700; fill:#fff" }, String(n));
+        el(g, "circle", { cx: x, cy: y, r: 8, fill: color, stroke: C.paper, "stroke-width": 1.5 });
+        el(g, "text", { x, y: y + 3.4, "text-anchor": "middle", style: "font-size:10px; font-weight:700; fill:#fff" }, String(n));
       };
-      badge(1128, 139, 1, A);
-      if (impr) badge(940, 198, 3, A);
-      else badge(1106, 139, 3, A);
-      badge(636, 11, 2, J);
-      badge(234, 114, 2, J);
-      badge(1146, 11, 2, J);
+      badge(675, 230, 1, A);
+      if (impr) badge(431, 312, 3, A);
+      else badge(651, 230, 3, A);
+      badge(132, 232, 2, J);
+      badge(448, 56, 2, J);
+      badge(266, 67, 2, J);
     }
   }
 

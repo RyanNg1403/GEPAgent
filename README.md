@@ -21,9 +21,8 @@ parent choice, acceptance and stopping, and memory.*
 
 ![Reflection agent](docs/figures/reflection-agent.png)
 
-*One mutation. Top: original GEPA rewrites the prompt in a single call and judges it on the same
-minibatch. Bottom: the GEPAgent agent reads, edits and reruns until it submits, is judged on a
-fresh minibatch, and writes the verdict to memory.*
+*One mutation. The agent reads memory, then reads, edits and reruns the prompt on the minibatch
+until it submits; the submission is judged on a fresh minibatch and the verdict goes to memory.*
 
 ## Results
 
@@ -39,7 +38,8 @@ rescoring of its top three candidates.*
 stops early; original GEPA spends its full budget.*
 
 Per-run numbers, 95% intervals and definitions are in [results/](results/README.md). The full
-run folders (every rollout and transcript) are in `runs-archive/`. The slides are in [deck/](deck/gepa-deck.html).
+run folders (every rollout and transcript) are in [results/runs-archive/](results/runs-archive/).
+The slides are in [docs/deck/](docs/deck/gepa-deck.html).
 
 ## Reproduce
 
