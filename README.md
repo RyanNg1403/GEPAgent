@@ -1,6 +1,6 @@
 # GEPAgent
 
-GEPA with a reflection agent.
+[GEPA](https://arxiv.org/abs/2507.19457) with a reflection agent.
 
 - **Agentic reflection**: instead of one rewrite call, an agent reads the failing rollouts,
   edits the prompt, reruns it on the same instances, then submits.
@@ -76,3 +76,11 @@ uv run gepagent run ifbench --variant agentic --name my-run --set minibatch=10
 uv run gepagent report ifbench my-run
 uv run gepagent test ifbench my-run
 ```
+
+## Acknowledgements
+
+GEPAgent builds on GEPA by Agrawal et al. The search loop, Pareto-based parent choice and
+reflective prompt mutation all come from their work:
+
+> Lakshya A Agrawal et al. *GEPA: Reflective Prompt Evolution Can Outperform Reinforcement
+> Learning.* ICLR 2026. [arXiv:2507.19457](https://arxiv.org/abs/2507.19457)
