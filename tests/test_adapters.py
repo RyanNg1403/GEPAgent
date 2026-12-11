@@ -4,10 +4,10 @@ from dataclasses import replace
 
 import pytest
 
-from agepa.adapters import benchmark
-from agepa.adapters.ifbench.benchmark import IFBench
-from agepa.adapters.tutorbench.benchmark import TutorBench
-from agepa.domain.settings import Acceptance, MinibatchStream, ReflectorKind
+from gepagent.adapters import benchmark
+from gepagent.adapters.ifbench.benchmark import IFBench
+from gepagent.adapters.tutorbench.benchmark import TutorBench
+from gepagent.domain.settings import Acceptance, MinibatchStream, ReflectorKind
 
 
 def test_registry() -> None:

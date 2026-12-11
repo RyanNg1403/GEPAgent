@@ -1,6 +1,6 @@
 import pytest
 
-from agepa.domain.stats import t_critical, upper_tail
+from gepagent.domain.stats import t_critical, upper_tail
 
 
 @pytest.mark.parametrize(

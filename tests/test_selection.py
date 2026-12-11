@@ -1,7 +1,7 @@
 import random
 
-from agepa.domain.candidate import Mutation
-from agepa.domain.selection import (
+from gepagent.domain.candidate import Mutation
+from gepagent.domain.selection import (
     ParetoSelector,
     best_by_mean,
     fronts,

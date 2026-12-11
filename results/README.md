@@ -32,17 +32,17 @@ search, without the raw rollouts and transcripts:
 
 300 test instances.
 
-| | Seed | Original GEPA | a-GEPA |
+| | Seed | Original GEPA | GEPAgent |
 | --- | --- | --- | --- |
 | Test score | 0.417 | 0.512 | 0.563 |
 | Gain (95% interval) | | +0.095 (0.072 to 0.119) | +0.146 (0.124 to 0.169) |
 | Mutations | | 79 | 17 |
 | Rollouts | | 5,040 | 2,110 |
 | Search cost | | $27.66 | $9.56 |
-| Stopped by | | rollout budget | 10 rejections in a row |
+| Stopped by | | rollout budget | 10 mutations with no new best |
 | Pick | | m51 | m7 |
 
-a-GEPA's rollouts and cost include the final rescoring of its top three candidates on D_pareto
+GEPAgent's rollouts and cost include the final rescoring of its top three candidates on D_pareto
 (325 rollouts, $0.54); without it they are 1,785 rollouts and $9.02.
 
 ## IFBench
@@ -50,19 +50,19 @@ a-GEPA's rollouts and cost include the final rescoring of its top three candidat
 300 test instances. One instance gave no score for the seed and the original pick, so those two
 are means over 299.
 
-| | Seed | Original GEPA | a-GEPA |
+| | Seed | Original GEPA | GEPAgent |
 | --- | --- | --- | --- |
 | Test score | 0.629 | 0.656 | 0.657 |
 | Gain (95% interval) | | +0.027 (-0.022 to 0.076) | +0.030 (-0.017 to 0.079) |
 | Mutations | | 15 | 14 |
 | Rollouts | | 3,900 | 2,580 |
 | Search cost | | $6.79 | $5.09 |
-| Stopped by | | rollout budget | 10 rejections in a row |
+| Stopped by | | rollout budget | 10 mutations with no new best |
 | Pick | | m4 | m4 |
 
 ## Full run folders
 
 `runs-archive/<benchmark>-runs.tar.xz` holds the full run folders: every rollout, every
 reflection transcript, the spend logs, and the test rollouts with `test.json`. To read one with
-the CLI, unpack it and move a variant's folder to `runs/<benchmark>/<name>/` under `AGEPA_HOME`;
-`agepa report <benchmark> <name>` then prints the same summary.
+the CLI, unpack it and move a variant's folder to `runs/<benchmark>/<name>/` under `GEPAGENT_HOME`;
+`gepagent report <benchmark> <name>` then prints the same summary.

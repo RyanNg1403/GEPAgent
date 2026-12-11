@@ -1,4 +1,4 @@
-"""Replay a saved run of the first implementation through a-GEPA and compare.
+"""Replay a saved run of the first implementation through GEPAgent and compare.
 
 The replay feeds the engine the run's own recorded results: every rollout comes from the saved
 ``rollouts.jsonl`` (looked up by the same key the engine computes, so a different minibatch,
@@ -31,16 +31,16 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, NoReturn
 
-from agepa.adapters import benchmark as make_benchmark
-from agepa.application.evaluation import evaluate
-from agepa.application.optimizer import Optimizer
-from agepa.application.ports import Benchmark, Instance, Rollout
-from agepa.application.store import RolloutStore, digest
-from agepa.composition import acceptance_rule, reflector, sampler, stop_rule
-from agepa.domain.memory import Memory
-from agepa.domain.selection import ParetoSelector
-from agepa.domain.settings import Acceptance, Settings, Variant
-from agepa.infrastructure.files import RunFolder
+from gepagent.adapters import benchmark as make_benchmark
+from gepagent.application.evaluation import evaluate
+from gepagent.application.optimizer import Optimizer
+from gepagent.application.ports import Benchmark, Instance, Rollout
+from gepagent.application.store import RolloutStore, digest
+from gepagent.composition import acceptance_rule, reflector, sampler, stop_rule
+from gepagent.domain.memory import Memory
+from gepagent.domain.selection import ParetoSelector
+from gepagent.domain.settings import Acceptance, Settings, Variant
+from gepagent.infrastructure.files import RunFolder
 
 SEED = 20261210  # the bootstrap seed of the saved D_test results
 LEGACY_VARIANTS = {"adjusted": Variant.AGENTIC, "original": Variant.ORIGINAL}
@@ -57,7 +57,7 @@ def lines(path: Path) -> list[dict[str, Any]]:
 
 
 def legacy_settings(raw: Mapping[str, Any], benchmark: str) -> dict[str, Any]:
-    """The saved settings in a-GEPA's names."""
+    """The saved settings in GEPAgent's names."""
 
     if "acceptance_minibatch" in raw:
         held = raw["acceptance_minibatch"]

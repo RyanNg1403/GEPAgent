@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from agepa.domain.settings import Acceptance, ReflectorKind, Settings, Variant
+from gepagent.domain.settings import Acceptance, ReflectorKind, Settings, Variant
 
 
 def test_original_preset_is_gepa_as_shipped() -> None:

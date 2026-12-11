@@ -5,11 +5,11 @@ from typing import Any
 
 import pytest
 
-from agepa.application.evaluation import evaluate
-from agepa.application.store import RolloutStore
-from agepa.composition import build_run
-from agepa.domain.candidate import mean_score
-from agepa.infrastructure.files import RunFolder
+from gepagent.application.evaluation import evaluate
+from gepagent.application.store import RolloutStore
+from gepagent.composition import build_run
+from gepagent.domain.candidate import mean_score
+from gepagent.infrastructure.files import RunFolder
 from tests.toy import Toy, ToyTask
 
 

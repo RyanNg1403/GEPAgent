@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 import pytest
 
-from agepa.domain.memory import Entry, Memory, MemoryRefusedError
+from gepagent.domain.memory import Entry, Memory, MemoryRefusedError
 
 
 class Store:

@@ -1,6 +1,6 @@
 import pytest
 
-from agepa.domain.acceptance import FixedMargin, PairedTTest, StrictImprovement
+from gepagent.domain.acceptance import FixedMargin, PairedTTest, StrictImprovement
 
 IDS = ["a", "b", "c", "d"]
 

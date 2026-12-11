@@ -1,6 +1,6 @@
 import pytest
 
-from agepa.domain.candidate import Candidate, Mutation
+from gepagent.domain.candidate import Candidate, Mutation
 
 
 def test_delta_uses_the_deciding_minibatch() -> None:

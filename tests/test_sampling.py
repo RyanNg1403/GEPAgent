@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
-from agepa.application.sampling import PerComponentSampler, SharedSampler
-from agepa.domain.candidate import Mutation
+from gepagent.application.sampling import PerComponentSampler, SharedSampler
+from gepagent.domain.candidate import Mutation
 
 
 @dataclass(frozen=True)

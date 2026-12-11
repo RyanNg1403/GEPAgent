@@ -1,5 +1,5 @@
-from agepa.domain.candidate import Mutation
-from agepa.domain.stopping import FirstOf, MaxSteps, Progress, RolloutBudget, StallLimit, stall
+from gepagent.domain.candidate import Mutation
+from gepagent.domain.stopping import FirstOf, MaxSteps, Progress, RolloutBudget, StallLimit, stall
 
 
 def _m(best: float | None) -> Mutation:

@@ -10,7 +10,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from agepa.application.ports import (
+from gepagent.application.ports import (
     Ledger,
     LineageTexts,
     ModelGateway,
@@ -19,7 +19,7 @@ from agepa.application.ports import (
     Rollout,
     Task,
 )
-from agepa.domain.settings import Settings, Variant
+from gepagent.domain.settings import Settings, Variant
 
 
 @dataclass(frozen=True, slots=True)

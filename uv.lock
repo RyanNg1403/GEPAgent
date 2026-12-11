@@ -16,47 +16,6 @@ wheels = [
 ]
 
 [[package]]
-name = "agepa"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "absl-py" },
-    { name = "emoji" },
-    { name = "immutabledict" },
-    { name = "langdetect" },
-    { name = "nltk" },
-    { name = "openai" },
-    { name = "pyarrow" },
-    { name = "syllapy" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "mypy" },
-    { name = "pytest" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "absl-py", specifier = ">=2.1" },
-    { name = "emoji", specifier = ">=2.12" },
-    { name = "immutabledict", specifier = ">=4.2" },
-    { name = "langdetect", specifier = ">=1.0.9" },
-    { name = "nltk", specifier = ">=3.9" },
-    { name = "openai", specifier = ">=2.33" },
-    { name = "pyarrow", specifier = ">=18" },
-    { name = "syllapy", specifier = ">=0.7.2" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "mypy", specifier = ">=1.18" },
-    { name = "pytest", specifier = ">=8.4" },
-    { name = "ruff", specifier = ">=0.14" },
-]
-
-[[package]]
 name = "annotated-types"
 version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
@@ -185,6 +144,47 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/34/01/a25a9c13e2f8945d06b219e08e88a5dd8a504ad1a79f872f25d6814f498c/emoji-2.16.0.tar.gz", hash = "sha256:ff9e9b1c48389ef78ed1787e7693c555e84e6bb9bac16be1fd65e1616dbf80c8", size = 617905, upload-time = "2026-09-16T19:47:57.051Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/fd/8a/75e3177f374877b19dd3112820b071836ad1100f9f58424630b4783519bc/emoji-2.16.0-py3-none-any.whl", hash = "sha256:c4230d80640def9071599ff56b1b5950fe13a2a94c0da98c5deab12431b24330", size = 610912, upload-time = "2026-09-16T19:47:55.507Z" },
+]
+
+[[package]]
+name = "gepagent"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "absl-py" },
+    { name = "emoji" },
+    { name = "immutabledict" },
+    { name = "langdetect" },
+    { name = "nltk" },
+    { name = "openai" },
+    { name = "pyarrow" },
+    { name = "syllapy" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "absl-py", specifier = ">=2.1" },
+    { name = "emoji", specifier = ">=2.12" },
+    { name = "immutabledict", specifier = ">=4.2" },
+    { name = "langdetect", specifier = ">=1.0.9" },
+    { name = "nltk", specifier = ">=3.9" },
+    { name = "openai", specifier = ">=2.33" },
+    { name = "pyarrow", specifier = ">=18" },
+    { name = "syllapy", specifier = ">=0.7.2" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.18" },
+    { name = "pytest", specifier = ">=8.4" },
+    { name = "ruff", specifier = ">=0.14" },
 ]
 
 [[package]]
