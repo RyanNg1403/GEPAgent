@@ -15,7 +15,8 @@ Two variants share the same loop:
   and a memory file carries lessons across mutations.
 
 Adapters are included for TutorBench and IFBench, with the exact settings of the reported runs.
-Results are in [`results/`](results/README.md); the slides are in [`deck/`](deck/gepa-deck.html).
+Results are in [`results/`](results/README.md), the full run folders in `runs-archive/`, and the
+slides in [`deck/`](deck/gepa-deck.html).
 
 | | Seed | Original GEPA | a-GEPA |
 | --- | --- | --- | --- |

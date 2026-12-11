@@ -62,6 +62,7 @@ are means over 299.
 
 ## Full run folders
 
-The full run folders (every rollout, every reflection transcript, the spend logs) are archived
-separately. Running `agepa report <benchmark> <run>` on an unpacked folder prints the same
-summary.
+`runs-archive/<benchmark>-runs.tar.xz` holds the full run folders: every rollout, every
+reflection transcript, the spend logs, and the test rollouts with `test.json`. To read one with
+the CLI, unpack it and move a variant's folder to `runs/<benchmark>/<name>/` under `AGEPA_HOME`;
+`agepa report <benchmark> <name>` then prints the same summary.
