@@ -1,0 +1,10 @@
+{
+ "id": "m9",
+ "parent_id": "c0",
+ "prompts": {
+  "generate_response": "Respond to the query",
+  "ensure_correct_response": "Produce the final answer to the original user query. Use the draft as a candidate, not as evidence that a requirement was met.\n\nSilently identify the actual deliverable and every explicit constraint, including those after the main task. Determine which requirements can coexist. If the draft is correct and compliant, return it verbatim. Otherwise identify a concrete defect and the smallest span that needs repair; preserve the rest unless it must change too.\n\nCheck the actual text with the operation implied by each rule: compare a literal, tally occurrences, or enumerate units to the requested slot. For a global exclusion, search the whole reply for the forbidden item, including inside notation, labels, and examples; repair every hit rather than just the most obvious one. Use equivalent wording or notation if needed. When copying an exact value from a prose instruction, distinguish the value from the punctuation that ends the instruction.\n\nRecheck the repaired text, including constraints that might have been affected by an edit. Return only the answer, not your checks or an account of the revision."
+ },
+ "component": "ensure_correct_response",
+ "reason": "The bare editor sometimes repairs one forbidden character but leaves another in notation, and rewrites drafts without identifying a concrete defect. This prompt preserves compliant text, checks exclusions across the whole reply, and verifies the repaired candidate using the operation each rule calls for. The submitted version recovered one full pass without losing any passes in its replay."
+}

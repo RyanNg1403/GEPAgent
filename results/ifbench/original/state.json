@@ -1,0 +1,117 @@
+{
+ "benchmark": "ifbench",
+ "settings": {
+  "variant": "original",
+  "seed": 20261210,
+  "minibatch": 20,
+  "acceptance_minibatch": 0,
+  "minibatch_stream": "shared",
+  "skip_perfect": true,
+  "perfect_score": 1.0,
+  "acceptance": "strict",
+  "acceptance_alpha": 0.05,
+  "acceptance_margin": 0.0,
+  "tie_margin": 0.0,
+  "epsilon": 0.0,
+  "top_n": 1,
+  "rollout_budget": 3600,
+  "stall_limit": null,
+  "usd_budget": 30.0,
+  "final_top": 1,
+  "max_steps": null,
+  "pareto_limit": null,
+  "memory": false,
+  "memory_characters": 4000,
+  "rollout_attempts": 2,
+  "workers": 16,
+  "dry": false,
+  "reflection": {
+   "kind": "oneshot",
+   "model": "gpt-6.2-sol",
+   "effort": "high",
+   "max_output_tokens": 64000,
+   "prompt_characters": 3000,
+   "tool_call_budget": 10,
+   "max_turns": 10,
+   "max_read_batch": 5,
+   "budget_notices": true,
+   "nudges": 2,
+   "final_turns": 2,
+   "memory_turns": 5,
+   "replay_rollouts": 20,
+   "replay_max_times": 3,
+   "last_rejections": 5,
+   "lineage_reason_characters": 600,
+   "result_characters": 40000,
+   "length_retries": 2,
+   "length_target": 2600
+  },
+  "task": {
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "max_output_tokens": 16000
+  }
+ },
+ "rollouts": 3900,
+ "mutations": 15,
+ "accepted": 10,
+ "stall": 11,
+ "pool": {
+  "c0": {
+   "pareto_mean": 0.45,
+   "pareto_samples": 300
+  },
+  "m1": {
+   "pareto_mean": 0.46166666666666667,
+   "pareto_samples": 300
+  },
+  "m2": {
+   "pareto_mean": 0.4682274247491639,
+   "pareto_samples": 299
+  },
+  "m3": {
+   "pareto_mean": 0.44648829431438125,
+   "pareto_samples": 299
+  },
+  "m4": {
+   "pareto_mean": 0.4916387959866221,
+   "pareto_samples": 299
+  },
+  "m8": {
+   "pareto_mean": 0.455,
+   "pareto_samples": 300
+  },
+  "m9": {
+   "pareto_mean": 0.4766666666666667,
+   "pareto_samples": 300
+  },
+  "m12": {
+   "pareto_mean": 0.4414715719063545,
+   "pareto_samples": 299
+  },
+  "m13": {
+   "pareto_mean": 0.4682274247491639,
+   "pareto_samples": 299
+  },
+  "m14": {
+   "pareto_mean": 0.46321070234113715,
+   "pareto_samples": 299
+  },
+  "m15": {
+   "pareto_mean": 0.47324414715719065,
+   "pareto_samples": 299
+  }
+ },
+ "final": {
+  "stopped_by": "rollout_budget",
+  "picked": "m4",
+  "final": [
+   {
+    "candidate_id": "m4",
+    "pareto_mean": 0.4916387959866221,
+    "pareto_again_mean": null,
+    "both_mean": 0.4916387959866221
+   }
+  ]
+ }
+}
