@@ -16,18 +16,30 @@ GEPA with a reflection agent.
 
 ![Pipeline](docs/figures/pipeline.png)
 
+*The GEPAgent search loop. It differs from original GEPA in the reflection agent, noise-aware
+parent choice, acceptance and stopping, and memory.*
+
 ![Reflection agent](docs/figures/reflection-agent.png)
+
+*One mutation. Top: original GEPA rewrites the prompt in a single call and judges it on the same
+minibatch. Bottom: the GEPAgent agent reads, edits and reruns until it submits, is judged on a
+fresh minibatch, and writes the verdict to memory.*
 
 ## Results
 
 ![Test score, rollouts and cost](docs/figures/results.png)
 
+*Mean score on the test split, rollouts used and cost for each method. The cost includes scoring
+the pick on the test split; the TutorBench rollout count for GEPAgent leaves out the final
+rescoring of its top three candidates.*
+
 ![Best score against rollouts used](docs/figures/convergence.png)
 
-The cost includes scoring the pick on the test split. The TutorBench rollout count for GEPAgent
-leaves out the final rescoring of its top three candidates. Per-run numbers, 95% intervals and
-definitions are in [results/](results/README.md). The full run folders (every rollout and
-transcript) are in `runs-archive/`. The slides are in [deck/](deck/gepa-deck.html).
+*Best score on the Pareto set as the search spends rollouts. GEPAgent reaches a higher best and
+stops early; original GEPA spends its full budget.*
+
+Per-run numbers, 95% intervals and definitions are in [results/](results/README.md). The full
+run folders (every rollout and transcript) are in `runs-archive/`. The slides are in [deck/](deck/gepa-deck.html).
 
 ## Reproduce
 
