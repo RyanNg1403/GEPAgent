@@ -1,0 +1,153 @@
+{
+ "benchmark": "hover",
+ "settings": {
+  "variant": "original",
+  "seed": 20261210,
+  "minibatch": 20,
+  "acceptance_minibatch": 0,
+  "minibatch_stream": "shared",
+  "skip_perfect": true,
+  "perfect_score": 1.0,
+  "acceptance": "strict",
+  "acceptance_alpha": 0.05,
+  "acceptance_margin": 0.0,
+  "tie_margin": 0.0,
+  "epsilon": 0.0,
+  "top_n": 1,
+  "rollout_budget": 7000,
+  "stall_limit": null,
+  "usd_budget": 50.0,
+  "final_top": 1,
+  "max_steps": null,
+  "pareto_limit": null,
+  "memory": false,
+  "memory_characters": 4000,
+  "rollout_attempts": 2,
+  "workers": 16,
+  "dry": false,
+  "reflection": {
+   "kind": "oneshot",
+   "model": "gpt-6.2-sol",
+   "effort": "high",
+   "max_output_tokens": 64000,
+   "prompt_characters": 3000,
+   "tool_call_budget": 10,
+   "max_turns": 10,
+   "max_read_batch": 5,
+   "budget_notices": true,
+   "nudges": 2,
+   "final_turns": 2,
+   "memory_turns": 5,
+   "replay_rollouts": 20,
+   "replay_max_times": 3,
+   "last_rejections": 5,
+   "lineage_reason_characters": 600,
+   "result_characters": 40000,
+   "length_retries": 2,
+   "length_target": 2600
+  },
+  "task": {
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "max_output_tokens": 16000
+  }
+ },
+ "rollouts": 7120,
+ "mutations": 28,
+ "accepted": 19,
+ "stall": 5,
+ "pool": {
+  "c0": {
+   "pareto_mean": 0.5666666666666667,
+   "pareto_samples": 300
+  },
+  "m1": {
+   "pareto_mean": 0.57,
+   "pareto_samples": 300
+  },
+  "m2": {
+   "pareto_mean": 0.6266666666666667,
+   "pareto_samples": 300
+  },
+  "m3": {
+   "pareto_mean": 0.6033333333333334,
+   "pareto_samples": 300
+  },
+  "m4": {
+   "pareto_mean": 0.6133333333333333,
+   "pareto_samples": 300
+  },
+  "m5": {
+   "pareto_mean": 0.6066666666666667,
+   "pareto_samples": 300
+  },
+  "m6": {
+   "pareto_mean": 0.6133333333333333,
+   "pareto_samples": 300
+  },
+  "m7": {
+   "pareto_mean": 0.6733333333333333,
+   "pareto_samples": 300
+  },
+  "m8": {
+   "pareto_mean": 0.63,
+   "pareto_samples": 300
+  },
+  "m9": {
+   "pareto_mean": 0.63,
+   "pareto_samples": 300
+  },
+  "m10": {
+   "pareto_mean": 0.63,
+   "pareto_samples": 300
+  },
+  "m11": {
+   "pareto_mean": 0.65,
+   "pareto_samples": 300
+  },
+  "m12": {
+   "pareto_mean": 0.62,
+   "pareto_samples": 300
+  },
+  "m13": {
+   "pareto_mean": 0.6766666666666666,
+   "pareto_samples": 300
+  },
+  "m14": {
+   "pareto_mean": 0.67,
+   "pareto_samples": 300
+  },
+  "m16": {
+   "pareto_mean": 0.68,
+   "pareto_samples": 300
+  },
+  "m17": {
+   "pareto_mean": 0.66,
+   "pareto_samples": 300
+  },
+  "m20": {
+   "pareto_mean": 0.6833333333333333,
+   "pareto_samples": 300
+  },
+  "m23": {
+   "pareto_mean": 0.7033333333333334,
+   "pareto_samples": 300
+  },
+  "m28": {
+   "pareto_mean": 0.65,
+   "pareto_samples": 300
+  }
+ },
+ "final": {
+  "stopped_by": "rollout_budget",
+  "picked": "m23",
+  "final": [
+   {
+    "candidate_id": "m23",
+    "pareto_mean": 0.7033333333333334,
+    "pareto_again_mean": null,
+    "both_mean": 0.7033333333333334
+   }
+  ]
+ }
+}

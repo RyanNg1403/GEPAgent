@@ -1,6 +1,6 @@
 # Results
 
-The four reported runs and their test scores. Each run folder holds what is needed to read the
+The six reported runs and their test scores. Each run folder holds what is needed to read the
 search, without the raw rollouts and transcripts:
 
 - `settings.json`: the run's settings (the benchmark's preset for that variant).
@@ -20,10 +20,14 @@ search, without the raw rollouts and transcripts:
   criterion, and the score is the weight of the criteria handled well over the total positive
   weight, floored at 0. IFBench gives 1 when the answer follows every instruction of the prompt
   and 0 otherwise, averaged over AllenAI's strict and loose checks. `test.json` also reports the
-  four official IFBench measures (prompt and instruction level, strict and loose).
+  four official IFBench measures (prompt and instruction level, strict and loose). HoVer uses
+  GEPA's metric, all found: 1 when every gold Wikipedia title of the claim is among the
+  passages retrieved over the three hops, 0 otherwise.
 - **Gain**: the pick's test score minus the seed's, on the same instances.
-- **95% interval**: a paired bootstrap over the test instances (seed 20261210). An interval that
-  does not include 0 means the gain is unlikely to be noise.
+- **GEPAgent minus original**: GEPAgent's test score minus original GEPA's, on the same
+  instances.
+- **95% interval**: a paired bootstrap over the test instances (10,000 resamples, seed
+  20261210). An interval that does not include 0 means the difference is unlikely to be noise.
 - **Rollouts**: runs of the task on one instance with one prompt during the search, test
   rollouts excluded.
 - **Search cost**: the dollars spent during the search, from `spend.json`, test excluded.
@@ -36,6 +40,7 @@ search, without the raw rollouts and transcripts:
 | --- | --- | --- | --- |
 | Test score | 0.417 | 0.512 | 0.563 |
 | Gain (95% interval) | | +0.095 (0.072 to 0.119) | +0.146 (0.124 to 0.169) |
+| GEPAgent minus original (95% interval) | | | +0.051 (0.029 to 0.073) |
 | Mutations | | 79 | 17 |
 | Rollouts | | 5,040 | 2,110 |
 | Search cost | | $27.66 | $9.56 |
@@ -54,11 +59,27 @@ are means over 299.
 | --- | --- | --- | --- |
 | Test score | 0.629 | 0.656 | 0.657 |
 | Gain (95% interval) | | +0.027 (-0.022 to 0.076) | +0.030 (-0.017 to 0.079) |
+| GEPAgent minus original (95% interval) | | | +0.003 (-0.045 to 0.052) |
 | Mutations | | 15 | 14 |
 | Rollouts | | 3,900 | 2,580 |
 | Search cost | | $6.79 | $5.09 |
 | Stopped by | | rollout budget | 10 mutations with no new best |
 | Pick | | m4 | m4 |
+
+## HoVer
+
+300 test instances.
+
+| | Seed | Original GEPA | GEPAgent |
+| --- | --- | --- | --- |
+| Test score | 0.577 | 0.673 | 0.757 |
+| Gain (95% interval) | | +0.097 (0.047 to 0.147) | +0.180 (0.137 to 0.227) |
+| GEPAgent minus original (95% interval) | | | +0.083 (0.037 to 0.130) |
+| Mutations | | 28 | 18 |
+| Rollouts | | 7,120 | 3,356 |
+| Search cost | | $7.78 | $5.69 |
+| Stopped by | | rollout budget | 10 mutations with no new best |
+| Pick | | m23 | m8 |
 
 ## Full run folders
 

@@ -11,8 +11,8 @@
   well before the budget runs out.
 - **Benchmark- and metric-agnostic**: a benchmark plugs in through one adapter; the engine
   only sees prompts and scores.
-- **Reproducible**: adapters for TutorBench and IFBench are preset to the exact settings of the
-  reported runs.
+- **Reproducible**: adapters for TutorBench, IFBench and HoVer are preset to the exact settings
+  of the reported runs.
 
 ![Pipeline](docs/figures/pipeline.png)
 
@@ -34,8 +34,8 @@ rescoring of its top three candidates.*
 
 ![Best score against rollouts used](docs/figures/convergence.png)
 
-*Best score on the Pareto set as the search spends rollouts. GEPAgent reaches a higher best and
-stops early; original GEPA spends its full budget.*
+*Best score on the Pareto set as the search spends rollouts. GEPAgent reaches its best after
+fewer rollouts and stops early; original GEPA spends its full budget.*
 
 Per-run numbers, 95% intervals and definitions are in [results/](results/README.md). The full
 run folders (every rollout and transcript) are in [results/runs-archive/](results/runs-archive/).
@@ -63,10 +63,15 @@ uv run gepagent repro tutorbench
 uv run gepagent repro ifbench
 ```
 
-`repro` downloads and splits the data, runs original GEPA and GEPAgent with the reported
-settings, then scores the seed prompt and both picks on the test split. Runs are written to
-`runs/<benchmark>/{original,agentic}/`; running it again resumes where it stopped. Add `--dry` to
-check the whole pipeline with no API key and no model calls.
+```bash
+uv run gepagent repro hover
+```
+
+`repro` downloads and splits the data from its public source (for HoVer, also GEPA's 2017
+Wikipedia abstracts, 608 MB, indexed once with BM25), runs original GEPA and GEPAgent with the
+reported settings, then scores the seed prompt and both picks on the test split. Runs are written
+to `runs/<benchmark>/{original,agentic}/`; running it again resumes where it stopped. Add `--dry`
+to check the whole pipeline with no API key and no model calls.
 
 Single steps:
 

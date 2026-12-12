@@ -108,7 +108,6 @@ def outcome(
             "query_hop3": queries[1],
             "found": found,
             "missing_after": missing_after,
-            "recall": len(found) / len(gold) if gold else 0.0,
         },
     )
 

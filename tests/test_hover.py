@@ -79,7 +79,6 @@ def test_score_needs_every_gold_article() -> None:
     out = outcome(sample, hops, ("s1", "s2"), ("q2", "q3"), Decimal(0))
     assert out.score == 0.0
     assert out.data["missing_after"] == [["The B", "C"], ["C"], ["C"]]
-    assert out.data["recall"] == 2 / 3
     hops[2].append("C | v")
     assert outcome(sample, hops, ("s1", "s2"), ("q2", "q3"), Decimal(0)).score == 1.0
 

@@ -1,0 +1,12 @@
+{
+ "id": "c0",
+ "parent_id": null,
+ "prompts": {
+  "summarize1": "Given the fields `claim`, `passages`, produce the fields `summary`.",
+  "create_query_hop2": "Given the fields `claim`, `summary_1`, produce the fields `query`.",
+  "summarize2": "Given the fields `claim`, `context`, `passages`, produce the fields `summary`.",
+  "create_query_hop3": "Given the fields `claim`, `summary_1`, `summary_2`, produce the fields `query`."
+ },
+ "component": null,
+ "reason": ""
+}

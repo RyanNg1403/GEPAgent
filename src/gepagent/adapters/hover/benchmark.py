@@ -111,12 +111,7 @@ class Hover:
 
     def test_metrics(self, rollouts: Sequence[Rollout]) -> dict[str, float]:
         n = len(rollouts)
-        if not n:
-            return {"all_found": 0.0, "recall": 0.0}
-        return {
-            "all_found": sum(float(r.score or 0.0) for r in rollouts) / n,
-            "recall": sum(float(r.data["recall"]) for r in rollouts) / n,
-        }
+        return {"all_found": sum(float(r.score or 0.0) for r in rollouts) / n if n else 0.0}
 
     def preset(self, variant: Variant | str, **overrides: Any) -> Settings:
         variant = Variant(variant)

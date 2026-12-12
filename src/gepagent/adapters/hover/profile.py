@@ -166,7 +166,7 @@ Memory: <memory> in your first message is MEMORY.md, lessons from earlier mutati
 accepted patterns and avoid repeating rejected ideas unless you fix what caused them to fail.
 
 After you submit, you receive the unseen {settings.acceptance_minibatch}-sample acceptance \
-verdict (score delta, up/down counts, and gold-article recall). Then only edit_memory and \
+verdict (score delta and up/down counts). Then only edit_memory and \
 submit are allowed for at most {r.memory_turns} turns. Updating MEMORY.md is optional: only call \
 edit_memory if this verdict adds a clear, general, sample-agnostic lesson, refines an existing \
 entry, or contradicts one (merge duplicates, stay under {settings.memory_characters:,} \
@@ -359,11 +359,7 @@ and call submit directly."""
         parent: Mapping[str, Rollout],
         child: Mapping[str, Rollout],
     ) -> str:
-        def avg(rows: Mapping[str, Rollout]) -> str:
-            values = [float(rows[k].data["recall"]) for k in shared if "recall" in rows[k].data]
-            return f"{sum(values) / len(values):.3f}" if values else "-"
-
-        return f"Metrics (parent -> child): gold-article recall {avg(parent)} -> {avg(child)}."
+        return ""
 
     def verdict_tail(self, settings: Settings) -> str:
         return (

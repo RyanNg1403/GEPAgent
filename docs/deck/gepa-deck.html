@@ -1182,7 +1182,7 @@
         <div class="kp-item kp-judge" data-kh="s10_k2"></div>
       </div>
       <figure class="results-fig">
-        <svg id="svg-results" viewBox="0 0 1160 366" role="img" aria-label="Test score, rollouts and API cost. TutorBench: score 0.417 / 0.512 / 0.563, rollouts 5,040 vs 1,785, cost $28.13 vs $9.51. IFBench: score 0.629 / 0.656 / 0.657, rollouts 3,900 vs 2,580, cost $7.32 vs $5.60."></svg>
+        <svg id="svg-results" viewBox="0 0 1160 366" role="img" aria-label="Test score, rollouts and API cost. TutorBench: score 0.417 / 0.512 / 0.563, rollouts 5,040 vs 1,785, cost $28.13 vs $9.51. IFBench: score 0.629 / 0.656 / 0.657, rollouts 3,900 vs 2,580, cost $7.32 vs $5.60. HoVer: score 0.577 / 0.673 / 0.757, rollouts 7,120 vs 3,356, cost $8.10 vs $6.07."></svg>
       </figure>
       <div class="foot">
         <span class="cite"></span>
@@ -1199,7 +1199,7 @@
         <div class="kp-item kp-judge" data-kh="s11_k3"></div>
       </div>
       <figure class="results-fig">
-        <svg id="svg-results-ifb" viewBox="0 0 1160 296" role="img" aria-label="Candidate selection. TutorBench: Pareto front / pool 18 / 71 vs 3 / 12; children kept 70 (26 not better than parent) vs 11 (0). IFBench: 8 / 11 vs 3 / 3; children kept 10 (4 not better) vs 2 (0)."></svg>
+        <svg id="svg-results-ifb" viewBox="0 0 1160 296" role="img" aria-label="Candidate selection. TutorBench: Pareto front / pool 18 / 71 vs 3 / 12; children kept 70 (26 not better than parent) vs 11 (0). IFBench: 8 / 11 vs 3 / 3; children kept 10 (4 not better) vs 2 (0). HoVer: 12 / 20 vs 4 / 4; children kept 19 (3 not better) vs 3 (0)."></svg>
       </figure>
       <div class="foot">
         <span class="cite" data-kh="s11_foot"></span>
@@ -1215,7 +1215,7 @@
         <div class="kp-item kp-judge" data-kh="s12_k2"></div>
       </div>
       <figure class="results-fig">
-        <svg id="svg-results-conv" viewBox="0 0 1160 390" role="img" aria-label="Best Pareto-set score against rollouts used. TutorBench: GEPAgent reaches its best score after about 950 rollouts and stops at 1,785; original GEPA keeps improving slowly until about 3,500 rollouts and runs to 5,040. IFBench: GEPAgent reaches its best score after about 1,080 rollouts and stops at 2,580; original GEPA reaches a lower best at about 1,660 rollouts and runs to 3,900."></svg>
+        <svg id="svg-results-conv" viewBox="0 0 1160 390" role="img" aria-label="Best Pareto-set score against rollouts used. TutorBench: GEPAgent reaches its best score after about 950 rollouts and stops at 1,785; original GEPA keeps improving slowly until about 3,500 rollouts and runs to 5,040. IFBench: GEPAgent reaches its best score after about 1,080 rollouts and stops at 2,580; original GEPA reaches a lower best at about 1,660 rollouts and runs to 3,900. HoVer: GEPAgent reaches its best score after about 2,160 rollouts and stops at 3,356; original GEPA reaches a similar best at about 6,620 rollouts and runs to 7,120."></svg>
       </figure>
       <div class="foot">
         <span class="cite"></span>
@@ -1624,22 +1624,22 @@
     ],
     s9_foot: ["Phát triển từ GEPA (Agrawal et al., 2025 / ICLR 2026)", "Builds on GEPA (Agrawal et al., 2025 / ICLR 2026)"],
 
-    // 15 — Results: rollouts, cost, test score (both benchmarks)
+    // 15 — Results: rollouts, cost, test score (all benchmarks)
     s10_h2: ["Kết quả: rollout, chi phí và điểm test", "Results: rollouts, cost and test score"],
     s10_k1: [
-      "Ít rollout hơn và chi phí thấp hơn trên cả hai benchmark.",
-      "Fewer rollouts and lower cost on both benchmarks.",
+      "Ít rollout hơn và chi phí thấp hơn trên cả ba benchmark.",
+      "Fewer rollouts and lower cost on all three benchmarks.",
     ],
     s10_k2: [
-      "Điểm test cao hơn rõ rệt trên TutorBench, tương đương trên IFBench.",
-      "Clearly higher test score on TutorBench, the same on IFBench.",
+      "Điểm test cao hơn rõ rệt trên TutorBench và HoVer, tương đương trên IFBench.",
+      "Clearly higher test score on TutorBench and HoVer, the same on IFBench.",
     ],
 
-    // 16 — Results: candidate selection (both benchmarks)
+    // 16 — Results: candidate selection (all benchmarks)
     s11_h2: ["Kết quả: chọn lọc candidate", "Results: candidate selection"],
     s11_k1: [
-      "GEPAgent giữ ít candidate hơn và có Pareto front nhỏ hơn trên cả hai benchmark.",
-      "GEPAgent keeps fewer candidates and has a smaller Pareto front on both benchmarks.",
+      "GEPAgent giữ ít candidate hơn và có Pareto front nhỏ hơn trên cả ba benchmark.",
+      "GEPAgent keeps fewer candidates and has a smaller Pareto front on all three benchmarks.",
     ],
     s11_k2: [
       "Bước giữ child bằng phân phối Student's t chống nhiễu minibatch: không giữ child chỉ nhờ may mắn trên minibatch.",
@@ -2168,11 +2168,19 @@
       pool: { orig: { pool: 11, front: 8 }, impr: { pool: 3, front: 3 } },
       kept: { orig: { kept: 10, bad: 4 }, impr: { kept: 2, bad: 0 } },
     },
+    {
+      name: "HoVer",
+      score: { seed: 0.577, orig: 0.673, impr: 0.757 },
+      rollouts: { orig: 7120, impr: 3356 },
+      cost: { orig: { rollout: 5.434, reflect: 2.349, test: 0.317 }, impr: { rollout: 2.979, reflect: 2.715, test: 0.374 } },
+      pool: { orig: { pool: 20, front: 12 }, impr: { pool: 4, front: 4 } },
+      kept: { orig: { kept: 19, bad: 3 }, impr: { kept: 3, bad: 0 } },
+    },
   ];
 
   // Small-multiples grid. cols: [{ x, title, draw(bench, row, y, x, strong) -> [end, text] | null }]
   function drawResultGrid(svg, rows, cols, span) {
-    const LABEL = 148, BAR = 24, PITCH = 36, HEAD = 30, GAP = 22;
+    const LABEL = 148, BAR = 20, PITCH = 28, HEAD = 26, GAP = 18;
     const bar = (x, y, w, color, opacity) =>
       el(svg, "rect", { x, y, width: Math.max(w, 2), height: BAR, rx: 4, fill: color, "fill-opacity": opacity });
     cols.forEach((c) => el(svg, "text", { x: c.x, y: 18, style: `font-size:15.5px; font-weight:600; fill:${C.muted}` }, c.title));
@@ -2182,10 +2190,10 @@
       el(svg, "text", { x: 0, y: y0 + 16, style: `font-size:16px; font-weight:700; fill:${C.ink}` }, b.name);
       rows.forEach((r, i) => {
         const y = y0 + HEAD + i * PITCH, strong = r.key === "impr";
-        el(svg, "text", { x: LABEL - 12, y: y + 17, "text-anchor": "end", style: `font-size:15px; font-weight:${strong ? 700 : 500}; fill:${C.ink}` }, r.label);
+        el(svg, "text", { x: LABEL - 12, y: y + 15, "text-anchor": "end", style: `font-size:15px; font-weight:${strong ? 700 : 500}; fill:${C.ink}` }, r.label);
         cols.forEach((c) => {
           const out = c.draw(b, r, y, c.x, strong, bar, span);
-          if (out) el(svg, "text", { x: c.x + out[0] + 8, y: y + 17, style: `font-size:15px; font-weight:${strong ? 700 : 500}; fill:${C.ink}` }, out[1]);
+          if (out) el(svg, "text", { x: c.x + out[0] + 8, y: y + 15, style: `font-size:15px; font-weight:${strong ? 700 : 500}; fill:${C.ink}` }, out[1]);
         });
       });
       const top = y0 + HEAD - 5, bottom = y0 + HEAD + (rows.length - 1) * PITCH + BAR + 5;
@@ -2220,7 +2228,7 @@
     const op = (strong) => (strong ? 0.95 : 0.65);
     const bottom = drawResultGrid(svg, [R.seed, R.orig, R.impr], [
       { x: X[0], title: t("Điểm TB trên test", "Mean test score"), draw: (b, r, y, x, strong, bar) => {
-        const v = b.score[r.key], w = SPAN * v / 0.72;
+        const v = b.score[r.key], w = SPAN * v / 0.8;
         bar(x, y, w, r.color, op(strong));
         return [w, v.toFixed(3)];
       } },
@@ -2244,7 +2252,7 @@
           + `<span style="color:${C.agent}">Reflection: ${usd(c.reflect)}</span><br>`
           + `<span style="color:${C.judge}">Test: ${usd(c.test)}</span>`
           + `<strong style="margin:4px 0 0">${t("Tổng", "Total")}: ${usd(total(c))}</strong>`;
-        const hit = el(svg, "rect", { x, y: y - 4, width: wR + wF + wT + 70, height: 32, fill: "transparent", style: "cursor:default" });
+        const hit = el(svg, "rect", { x, y: y - 4, width: wR + wF + wT + 70, height: 28, fill: "transparent", style: "cursor:default" });
         const tipEl = document.getElementById("tip");
         const move = (e) => { tipEl.style.left = `${e.clientX + 14}px`; tipEl.style.top = `${e.clientY + 14}px`; };
         hit.addEventListener("mouseenter", (e) => { tipEl.innerHTML = html; move(e); tipEl.classList.add("on"); });
@@ -2254,6 +2262,7 @@
       } },
     ], SPAN);
     drawResultLegend(svg, X[2], bottom + 8, [[[[C.tutor, 0.85]], t("Rollout", "Rollouts"), 104], [[[C.agent, 0.85]], "Reflection", 118], [[[C.judge, 0.85]], "Test", 80]]);
+    svg.setAttribute("viewBox", `0 0 1160 ${bottom + 26}`);
   }
 
   // 16: candidate pool / Pareto front, children kept
@@ -2271,7 +2280,7 @@
       } },
       { x: X[1], title: t("Số Child được giữ", "Number of children kept"), draw: (b, r, y, x, strong, bar) => {
         const c = b.kept[r.key], k = SPAN_KEPT / b.kept.orig.kept, wG = (c.kept - c.bad) * k, wB = c.bad * k;
-        const inside = (cx, n) => el(svg, "text", { x: cx, y: y + 17, "text-anchor": "middle", style: "font-size:14px; font-weight:700; fill:#fff" }, String(n));
+        const inside = (cx, n) => el(svg, "text", { x: cx, y: y + 15, "text-anchor": "middle", style: "font-size:14px; font-weight:700; fill:#fff" }, String(n));
         bar(x, y, wG, r.color, strong ? 0.95 : 0.85);
         inside(x + wG / 2, c.kept - c.bad);
         if (c.bad) {
@@ -2283,6 +2292,7 @@
     ], SPAN);
     drawResultLegend(svg, X[0], bottom + 8, [[[[C.course, 0.65], [C.tutor, 0.95]], "Pareto front", 112], [[[C.course, 0.22], [C.tutor, 0.22]], "Candidate pool", 130]]);
     drawResultLegend(svg, X[1], bottom + 8, [[[[C.course, 0.85], [C.tutor, 0.95]], t("Tốt hơn parent", "Beats parent"), 150], [[[C.drop, 0.85]], t("Không tốt hơn parent", "Does not beat parent"), 190]]);
+    svg.setAttribute("viewBox", `0 0 1160 ${bottom + 26}`);
   }
 
   // 17: best Pareto-set score so far against rollouts used, one panel per benchmark.
@@ -2300,15 +2310,21 @@
       impr: { start: 300, seed: 0.445, steps: [[120,0.445],[120,0.445],[120,0.445],[420,0.5084],[120,0.5084],[120,0.5084],[120,0.5084],[120,0.5084],[420,0.5084],[120,0.5084],[120,0.5084],[120,0.5084],[120,0.5084],[120,0.5084]] },
       yMin: 0.43, yMax: 0.52,
     },
+    {
+      name: "HoVer", budget: 7000,
+      orig: { start: 300, seed: 0.5667, steps: [[340,0.57],[340,0.6267],[340,0.6267],[340,0.6267],[340,0.6267],[340,0.6267],[340,0.6733],[340,0.6733],[340,0.6733],[340,0.6733],[340,0.6733],[340,0.6733],[340,0.6767],[340,0.6767],[40,0.6767],[340,0.68],[340,0.68],[40,0.68],[40,0.68],[340,0.6833],[40,0.6833],[40,0.6833],[340,0.7033],[40,0.7033],[40,0.7033],[40,0.7033],[40,0.7033],[340,0.7033]] },
+      impr: { start: 300, seed: 0.54, steps: [[120,0.54],[420,0.6333],[120,0.6333],[420,0.66],[120,0.66],[120,0.66],[120,0.66],[420,0.7],[120,0.7],[120,0.7],[120,0.7],[120,0.7],[120,0.7],[118,0.7],[120,0.7],[118,0.7],[120,0.7],[120,0.7]] },
+      yMin: 0.52, yMax: 0.72,
+    },
   ];
 
   function drawResultsConvergence() {
     const svg = document.getElementById("svg-results-conv");
     if (!svg) return;
     svg.innerHTML = "";
-    const R = resultRows(), W = 470, H = 250, TOP = 56, XMAX = [5400, 4100];
+    const R = resultRows(), W = 300, H = 250, TOP = 56, XMAX = [5400, 4100, 8000];
     CONVERGENCE.forEach((b, bi) => {
-      const x0 = 70 + bi * 590, sx = (v) => x0 + W * v / XMAX[bi], sy = (v) => TOP + H - H * (v - b.yMin) / (b.yMax - b.yMin);
+      const x0 = 60 + bi * 385, sx = (v) => x0 + W * v / XMAX[bi], sy = (v) => TOP + H - H * (v - b.yMin) / (b.yMax - b.yMin);
       el(svg, "text", { x: x0 - 50, y: 18, style: `font-size:16px; font-weight:700; fill:${C.ink}` }, b.name);
       // axes, no ticks
       el(svg, "line", { x1: x0, x2: x0, y1: TOP - 6, y2: TOP + H, stroke: C.ink, "stroke-width": 1 });

@@ -1,0 +1,56 @@
+{
+ "summarize1": {
+  "calls": 7121,
+  "input_tokens": 8823075,
+  "cached_tokens": 2641332,
+  "cache_write_tokens": 4122152,
+  "output_tokens": 2042178,
+  "reasoning_tokens": 1574221,
+  "usd": 1.77
+ },
+ "create_query_hop2": {
+  "calls": 7121,
+  "input_tokens": 3682959,
+  "cached_tokens": 0,
+  "cache_write_tokens": 0,
+  "output_tokens": 1271320,
+  "reasoning_tokens": 1048075,
+  "usd": 1.0
+ },
+ "summarize2": {
+  "calls": 7121,
+  "input_tokens": 8655281,
+  "cached_tokens": 3503,
+  "cache_write_tokens": 6578153,
+  "output_tokens": 1334197,
+  "reasoning_tokens": 881039,
+  "usd": 1.7
+ },
+ "create_query_hop3": {
+  "calls": 7120,
+  "input_tokens": 4103132,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1026,
+  "output_tokens": 1108545,
+  "reasoning_tokens": 876012,
+  "usd": 0.96
+ },
+ "reflection": {
+  "calls": 59,
+  "input_tokens": 824039,
+  "cached_tokens": 390546,
+  "cache_write_tokens": 433316,
+  "output_tokens": 118730,
+  "reasoning_tokens": 44870,
+  "usd": 2.35
+ },
+ "all": {
+  "calls": 28542,
+  "input_tokens": 26088486,
+  "cached_tokens": 3035381,
+  "cache_write_tokens": 11134647,
+  "output_tokens": 5874970,
+  "reasoning_tokens": 4424217,
+  "usd": 7.78
+ }
+}

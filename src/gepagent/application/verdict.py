@@ -43,7 +43,7 @@ def verdict_text[I: Instance](
     metrics = profile.metric_summary(shared, instances, parent, child)
     return (
         f"{head}\n\nOn those {len(shared)} samples the child scored higher on {up} and "
-        f"lower on {down}. {metrics}\n\n{profile.verdict_tail(settings)}"
+        f"lower on {down}.{' ' + metrics if metrics else ''}\n\n{profile.verdict_tail(settings)}"
     )
 
 
