@@ -5,6 +5,7 @@ from dataclasses import replace
 import pytest
 
 from gepagent.adapters import benchmark
+from gepagent.adapters.hover.benchmark import Hover
 from gepagent.adapters.ifbench.benchmark import IFBench
 from gepagent.adapters.tutorbench.benchmark import TutorBench
 from gepagent.domain.settings import Acceptance, MinibatchStream, ReflectorKind
@@ -13,6 +14,7 @@ from gepagent.domain.settings import Acceptance, MinibatchStream, ReflectorKind
 def test_registry() -> None:
     assert isinstance(benchmark("tutorbench"), TutorBench)
     assert isinstance(benchmark("ifbench"), IFBench)
+    assert isinstance(benchmark("hover"), Hover)
     with pytest.raises(KeyError):
         benchmark("nope")
 
@@ -54,12 +56,33 @@ def test_ifbench_presets() -> None:
     )
 
 
+def test_hover_presets() -> None:
+    original, agentic = Hover().preset("original"), Hover().preset("agentic")
+    for s in (original, agentic):
+        assert (s.seed, s.minibatch, s.rollout_budget, s.workers) == (20261210, 20, 7000, 16)
+        assert s.minibatch_stream is MinibatchStream.SHARED
+        assert s.usd_budget == 50.0
+        assert s.task["model"] == "gpt-6-luna"
+        assert s.task["effort"] == "medium"
+    assert original.acceptance is Acceptance.STRICT
+    assert original.reflection.kind is ReflectorKind.ONESHOT
+    assert (agentic.acceptance_minibatch, agentic.tie_margin, agentic.epsilon) == (40, 0.0, 0.2)
+    assert (agentic.stall_limit, agentic.final_top, agentic.memory) == (10, 1, True)
+    r = agentic.reflection
+    assert (r.tool_call_budget, r.max_turns, r.max_read_batch, r.budget_notices) == (
+        10,
+        10,
+        5,
+        True,
+    )
+
+
 def test_overrides_reach_the_preset() -> None:
     assert TutorBench().preset("agentic", minibatch=8).minibatch == 8
 
 
-@pytest.mark.parametrize("bench", [TutorBench(), IFBench()])
-def test_instructions_follow_the_settings(bench: TutorBench | IFBench) -> None:
+@pytest.mark.parametrize("bench", [TutorBench(), IFBench(), Hover()])
+def test_instructions_follow_the_settings(bench: TutorBench | IFBench | Hover) -> None:
     profile = bench.profile()
     s = bench.preset("agentic")
     text = profile.instructions(s) + profile.memory_instructions(s)

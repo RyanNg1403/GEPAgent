@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from gepagent.adapters import BENCHMARKS, benchmark
+from gepagent.adapters.hover.data import build as build_hv
 from gepagent.adapters.ifbench.data import build as build_if
 from gepagent.adapters.paths import runs_directory
 from gepagent.adapters.tutorbench.data import build as build_tb
@@ -49,6 +50,8 @@ def cmd_data(args: argparse.Namespace) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     if args.benchmark == "tutorbench":
         counts = build_tb(directory, Path(args.source) if args.source else None)
+    elif args.benchmark == "hover":
+        counts = build_hv(directory, Path(args.source) if args.source else None)
     else:
         counts = build_if(directory, Path(args.source) if args.source else None)
     _print({"directory": str(directory), **counts})
