@@ -5,7 +5,7 @@
 - **Agentic reflection**: instead of one rewrite call, an agent reads the failing rollouts,
   edits the prompt, reruns it on the same instances, then submits.
 - **Noise-aware acceptance**: a child is kept only if it beats its parent under a paired t-test
-  on instances it has not seen.
+  on a second minibatch.
 - **Memory**: lessons from every verdict carry over to later mutations.
 - **Early stop**: the search ends once no new best appears for several mutations in a row,
   well before the budget runs out.
@@ -22,7 +22,7 @@ parent choice, acceptance and stopping, and memory.*
 ![Reflection agent](docs/figures/reflection-agent.png)
 
 *One mutation. The agent reads memory, then reads, edits and reruns the prompt on the minibatch
-until it submits; the submission is judged on a fresh minibatch and the verdict goes to memory.*
+until it submits; the submission is judged on a second minibatch and the verdict goes to memory.*
 
 ## Results
 
@@ -81,6 +81,11 @@ uv run gepagent run ifbench --variant agentic --name my-run --set minibatch=10
 uv run gepagent report ifbench my-run
 uv run gepagent test ifbench my-run
 ```
+
+For a new run, add `--set distinct_sampling=true` to `gepagent run` to draw each instance
+at most once across the reflection and acceptance minibatches of a step. This applies to both
+shared and per-component streams. The default is `false`, matching the archived runs, where a
+draw spanning two shuffled passes can repeat an instance. Resumed runs use their saved settings.
 
 ## Acknowledgements
 

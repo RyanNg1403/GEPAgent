@@ -53,6 +53,7 @@ def sampler[I: Instance](
             seed=settings.seed,
             minibatch=settings.minibatch,
             acceptance_minibatch=settings.acceptance_minibatch,
+            distinct_sampling=settings.distinct_sampling,
         )
     return PerComponentSampler(
         feedback,
@@ -60,6 +61,7 @@ def sampler[I: Instance](
         seed=settings.seed,
         minibatch=settings.minibatch,
         acceptance_minibatch=settings.acceptance_minibatch,
+        distinct_sampling=settings.distinct_sampling,
     )
 
 

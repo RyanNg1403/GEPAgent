@@ -1,12 +1,12 @@
-"""Which D_feedback instances a mutation sees (its minibatch) and which decide it (the unseen
-acceptance minibatch). (Strategy)
+"""Draw the reflection and acceptance minibatches together from D_feedback.
 
-Both walk a seeded shuffle of the pool, a new shuffle per pass, so every instance is drawn once
-per pass before any is drawn again.
+The reported runs use independent shuffles per pass. A draw crossing a pass boundary
+can repeat an instance unless distinct sampling is enabled.
 """
 
 from __future__ import annotations
 
+import math
 import random
 from collections.abc import Callable, Sequence
 from typing import Protocol
@@ -19,17 +19,38 @@ class MinibatchSampler[I: Instance](Protocol):
     def draw(
         self, step: int, component: str, mutations: Sequence[Mutation]
     ) -> tuple[list[I], list[I]]:
-        """The minibatch the reflector sees, then the unseen acceptance minibatch."""
+        """The minibatch the reflector sees, then the acceptance minibatch."""
         ...
 
 
-def _walk[I: Instance](pool: list[I], start: int, size: int, seed: Callable[[int], str]) -> list[I]:
+def _walk[I: Instance](
+    pool: list[I], draw: int, size: int, seed: Callable[[int], str], *, distinct: bool
+) -> list[I]:
+    if distinct:
+        pool = list({item.id: item for item in pool}.values())
+    size = min(size, len(pool))
+    if size <= 0:
+        return []
+    start = draw * size
+    end = start + size
+    # A partial draw constrains the next shuffle. Reconstruct from the most recent
+    # aligned boundary so resuming or requesting a step out of order gives the same draw.
+    first = start - start % math.lcm(size, len(pool)) if distinct else start
+    tail: set[str] = set()
     out: list[I] = []
-    while len(out) < size:
-        epoch, offset = divmod(start + len(out), len(pool))
+    for epoch in range(first // len(pool), (end - 1) // len(pool) + 1):
+        base = epoch * len(pool)
         order = pool[:]
         random.Random(seed(epoch)).shuffle(order)
-        out.append(order[offset])
+        if tail:
+            # Only the prefix completing the previous draw must avoid its IDs.
+            head = [item for item in order if item.id not in tail][: size - len(tail)]
+            chosen = {item.id for item in head}
+            order = head + [item for item in order if item.id not in chosen]
+        if distinct:
+            remainder = (base + len(pool)) % size
+            tail = {item.id for item in order[len(pool) - remainder :]}
+        out.extend(order[max(0, start - base) : end - base])
     return out
 
 
@@ -45,20 +66,26 @@ class PerComponentSampler[I: Instance]:
         seed: int,
         minibatch: int,
         acceptance_minibatch: int,
+        distinct_sampling: bool = False,
     ) -> None:
         self.feedback = feedback
         self.uses = uses
         self.seed = seed
         self.minibatch = minibatch
         self.acceptance_minibatch = acceptance_minibatch
+        self.distinct_sampling = distinct_sampling
 
     def draw(
         self, step: int, component: str, mutations: Sequence[Mutation]
     ) -> tuple[list[I], list[I]]:
         pool = sorted((i for i in self.feedback if component in self.uses(i)), key=lambda i: i.id)
-        size = min(self.minibatch + self.acceptance_minibatch, len(pool))
-        start = sum(1 for m in mutations if m.component == component) * size
-        drawn = _walk(pool, start, size, lambda epoch: f"{self.seed}-{component}-{epoch}")
+        drawn = _walk(
+            pool,
+            sum(1 for m in mutations if m.component == component),
+            self.minibatch + self.acceptance_minibatch,
+            lambda epoch: f"{self.seed}-{component}-{epoch}",
+            distinct=self.distinct_sampling,
+        )
         return drawn[: self.minibatch], drawn[self.minibatch :]
 
 
@@ -66,9 +93,16 @@ class SharedSampler[I: Instance]:
     """All components share one shuffle of D_feedback, advanced by one draw per step."""
 
     def __init__(
-        self, feedback: Sequence[I], *, seed: int, minibatch: int, acceptance_minibatch: int
+        self,
+        feedback: Sequence[I],
+        *,
+        seed: int,
+        minibatch: int,
+        acceptance_minibatch: int,
+        distinct_sampling: bool = False,
     ) -> None:
         self.pool = sorted(feedback, key=lambda i: i.id)
+        self.distinct_sampling = distinct_sampling
         self.seed = seed
         self.minibatch = minibatch
         self.acceptance_minibatch = acceptance_minibatch
@@ -76,6 +110,11 @@ class SharedSampler[I: Instance]:
     def draw(
         self, step: int, component: str, mutations: Sequence[Mutation]
     ) -> tuple[list[I], list[I]]:
-        size = min(self.minibatch + self.acceptance_minibatch, len(self.pool))
-        drawn = _walk(self.pool, step * size, size, lambda epoch: f"{self.seed}-fb-{epoch}")
+        drawn = _walk(
+            self.pool,
+            step,
+            self.minibatch + self.acceptance_minibatch,
+            lambda epoch: f"{self.seed}-fb-{epoch}",
+            distinct=self.distinct_sampling,
+        )
         return drawn[: self.minibatch], drawn[self.minibatch :]

@@ -18,6 +18,17 @@ def test_agentic_preset_is_the_default() -> None:
     assert Settings.preset("agentic") == Settings()
 
 
+@pytest.mark.parametrize("variant", list(Variant))
+def test_distinct_sampling_is_opt_in_for_new_and_saved_runs(variant: Variant) -> None:
+    settings = Settings.preset(variant)
+    assert not settings.distinct_sampling
+    archived = settings.to_json()
+    del archived["distinct_sampling"]
+    assert Settings.from_json(archived) == settings
+    enabled = settings.with_overrides({"distinct_sampling": "true"})
+    assert Settings.from_json(enabled.to_json()).distinct_sampling
+
+
 def test_overrides_parse_by_type() -> None:
     s = Settings(task={"model": "x", "effort": "low", "tokens": 10}).with_overrides(
         {

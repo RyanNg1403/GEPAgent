@@ -6,7 +6,7 @@ The defaults are the values our GEPAgent runs use. ``Settings.preset`` gives the
   its minibatch sum is strictly higher than the parent's, one reflection call per mutation, no
   memory, stop on the rollout budget alone, pick the best D_pareto mean.
 - ``agentic``: ours. The epsilon rule, a tool-using reflection agent with ``MEMORY.md``, a
-  separate unseen acceptance minibatch judged by a one-sided paired t-test, and an early stop
+  separate acceptance minibatch judged by a one-sided paired t-test, and an early stop
   when the best D_pareto mean stops rising.
 
 Each benchmark adapter pins the exact values its reported runs used on top of a preset.
@@ -76,8 +76,9 @@ class Settings:
     seed: int = 20261210
     # Minibatches
     minibatch: int = 20  # instances the reflector sees
-    acceptance_minibatch: int = 20  # further unseen instances that decide; 0 = decide on minibatch
+    acceptance_minibatch: int = 20  # second batch for acceptance; 0 = decide on minibatch
     minibatch_stream: MinibatchStream = MinibatchStream.PER_COMPONENT
+    distinct_sampling: bool = False  # unique instance IDs across both batches of a draw
     skip_perfect: bool = True  # skip a minibatch the parent already aces, as GEPA does
     perfect_score: float = 1.0
     # Acceptance

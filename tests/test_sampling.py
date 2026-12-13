@@ -1,14 +1,12 @@
-from dataclasses import dataclass
+from pathlib import Path
+
+import pytest
 
 from gepagent.application.sampling import PerComponentSampler, SharedSampler
+from gepagent.composition import sampler
 from gepagent.domain.candidate import Mutation
-
-
-@dataclass(frozen=True)
-class Item:
-    id: str
-    component: str
-
+from gepagent.domain.settings import MinibatchStream, Settings
+from tests.toy import Item, Toy
 
 POOL = [Item(f"i{k:02d}", "a" if k < 30 else "b") for k in range(40)]
 
@@ -55,3 +53,50 @@ def test_a_small_pool_caps_the_draw() -> None:
     sampler = SharedSampler(POOL[:5], seed=2, minibatch=4, acceptance_minibatch=4)
     batch, held = sampler.draw(0, "a", [])
     assert (len(batch), len(held)) == (4, 1)
+
+
+@pytest.mark.parametrize("stream", list(MinibatchStream))
+def test_distinct_across_passes_and_on_resume(tmp_path: Path, stream: MinibatchStream) -> None:
+    bench = Toy(tmp_path)
+    pool = [Item(f"i{k:03d}", "a") for k in range(7)]
+    settings = Settings(seed=2, minibatch=3, acceptance_minibatch=2, minibatch_stream=stream)
+    legacy = sampler(bench, settings, pool)
+    batch, held = legacy.draw(1, "a", _done("a", 1))
+    # Freeze the original shuffle boundary, including a repeat within or between batches.
+    expected = [6, 3, 3, 4, 2] if stream is MinibatchStream.SHARED else [6, 2, 1, 2, 3]
+    assert batch + held == [pool[i] for i in expected]
+
+    enabled = settings.with_overrides({"distinct_sampling": "true"})
+    distinct = sampler(bench, enabled, pool)
+    assert distinct.draw(0, "a", []) == legacy.draw(0, "a", [])
+    seen = []
+    for step in range(14):
+        batch, held = distinct.draw(step, "a", _done("a", step))
+        assert (len(batch), len(held)) == (3, 2)
+        assert len({item.id for item in batch + held}) == 5
+        seen.extend(batch + held)
+    for start in range(0, len(seen), len(pool)):
+        assert set(seen[start : start + len(pool)]) == set(pool)
+    resumed = sampler(bench, Settings.from_json(enabled.to_json()), list(reversed(pool)))
+    assert resumed.draw(11, "a", _done("a", 11)) == (seen[55:58], seen[58:60])
+
+
+def test_distinct_caps_draw_by_unique_ids() -> None:
+    stream = SharedSampler(
+        [*POOL[:5], POOL[0]], seed=2, minibatch=4, acceptance_minibatch=4, distinct_sampling=True
+    )
+    batch, held = stream.draw(1, "a", [])
+    assert (len(batch), len(held)) == (4, 1)
+    assert set(batch + held) == set(POOL[:5])
+
+
+def test_distinct_component_stream_without_acceptance() -> None:
+    stream = PerComponentSampler(
+        POOL, uses, seed=1, minibatch=7, acceptance_minibatch=0, distinct_sampling=True
+    )
+    batch, held = stream.draw(4, "b", _done("a", 3) + _done("b", 1))
+    assert not held
+    assert len(set(batch)) == len(batch) == 7
+    assert all(item.component == "b" for item in batch)
+    assert stream.draw(1, "b", _done("b", 1)) == (batch, held)
+    assert stream.draw(0, "missing", []) == ([], [])
