@@ -1,96 +1,81 @@
 # GEPAgent
 
-[GEPA](https://arxiv.org/abs/2507.19457) with a reflection agent.
+[GEPA](https://arxiv.org/abs/2507.19457) with a tool-using reflection agent.
 
-- **Agentic reflection**: instead of one rewrite call, an agent reads the failing rollouts,
-  edits the prompt, reruns it on the same instances, then submits.
-- **Noise-aware acceptance**: a child is kept only if it beats its parent under a paired t-test
-  on a second minibatch.
-- **Memory**: lessons from every verdict carry over to later mutations.
-- **Early stop**: the search ends once no new best appears for several mutations in a row,
-  well before the budget runs out.
-- **Benchmark- and metric-agnostic**: a benchmark plugs in through one adapter; the engine
-  only sees prompts and scores.
-- **Reproducible**: adapters for TutorBench, IFBench and HoVer are preset to the exact settings
-  of the reported runs.
+- **Multi-component agentic reflection**: instead of one rewrite call on a round-robin module, a
+  tool-using agent inspects failing rollouts, chooses which prompt component(s) to edit, reruns
+  candidates on the reflection minibatch, and submits once verified.
+- **Distinct minibatch sampling**: draws the reflection minibatch (`B_r`) and acceptance minibatch
+  (`B_a`) without duplicate instance IDs within a step.
+- **Parent selection with ε-dominance**: applies the
+  [additive rule of Laumanns et al. (2002), Eq. (6)](https://doi.org/10.1162/106365602760234108)
+  per instance (`epsilon_dominance` = 0.09 on TutorBench from repeat-scoring variance; 0 on
+  IFBench and HoVer), paired with an independent `best_mean_probability` (`p = 0.2`) of drawing
+  the best-mean candidate.
+- **Noise-aware acceptance**: a child is kept only if it beats its parent under a one-sided paired
+  t-test on a separate acceptance minibatch (`B_a`).
+- **Persistent memory**: lessons from every accepted and rejected verdict carry over in
+  `MEMORY.md` to later steps.
+- **Early stopping**: ends the search once the best `D_pareto` mean stops improving for `K = 10`
+  consecutive steps, selecting the candidate with the highest `D_pareto` mean.
+- **Benchmark- and metric-agnostic**: each benchmark plugs in through one adapter; TutorBench,
+  IFBench, and HoVer are preset to the reported settings.
 
 ![Pipeline](docs/figures/pipeline.png)
 
-*The GEPAgent search loop. It differs from original GEPA in the reflection agent, noise-aware
-parent choice, acceptance and stopping, and memory.*
+*The GEPAgent search loop: agentic reflection, ε-dominance parent selection, paired t-test
+acceptance on a separate minibatch, persistent memory, and early stopping.*
 
 ![Reflection agent](docs/figures/reflection-agent.png)
 
-*One mutation. The agent reads memory, then reads, edits and reruns the prompt on the minibatch
-until it submits; the submission is judged on a second minibatch and the verdict goes to memory.*
+*One reflection step. The agent reads memory, inspects failing rollouts and prompts, edits one or
+more components, replays them on the minibatch, submits for acceptance on `B_a`, and records the
+verdict in memory.*
 
 ## Results
 
-![Test score, rollouts and cost](docs/figures/results.png)
+![Test score, rollouts and search cost](docs/figures/results.png)
 
-*Mean score on the test split, rollouts used and cost for each method. The cost includes scoring
-the pick on the test split; the TutorBench rollout count for GEPAgent leaves out the final
-rescoring of its top three candidates.*
+*Mean test score (`D_test`), search rollouts, and search API cost across TutorBench, IFBench, and
+HoVer.*
 
 ![Best score against rollouts used](docs/figures/convergence.png)
 
-*Best score on the Pareto set as the search spends rollouts. GEPAgent reaches its best after
-fewer rollouts and stops early; original GEPA spends its full budget.*
+*Best `D_pareto` mean as search rollouts accumulate. GEPAgent reaches higher scores earlier and
+stops before exhausting the rollout budget.*
 
-Per-run numbers, 95% intervals and definitions are in [results/](results/README.md). The full
-run folders (every rollout and transcript) are in [results/runs-archive/](results/runs-archive/).
-The slides are in [docs/deck/](docs/deck/gepa-deck.html).
+Full tables, paired 95% bootstrap intervals, and the round-robin component-selection ablation are
+in [results/README.md](results/README.md). Complete run logs (all rollouts, reflection
+transcripts, spend logs, and test evaluations) are archived in
+[results/runs-archive/](results/runs-archive/). Interactive slides are in
+[docs/deck/gepa-deck.html](docs/deck/gepa-deck.html).
 
-## Reproduce
+## Quickstart
 
-Python 3.14 and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.14 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
-```
-
-```bash
 export OPENAI_API_KEY=...
 ```
 
-Pick the benchmark with the first argument:
+Reproduce a benchmark (downloads/splits public data, runs Original GEPA and GEPAgent, and scores
+both picks on `D_test`):
 
 ```bash
 uv run gepagent repro tutorbench
-```
-
-```bash
 uv run gepagent repro ifbench
-```
-
-```bash
 uv run gepagent repro hover
 ```
 
-`repro` downloads and splits the data from its public source (for HoVer, also GEPA's 2017
-Wikipedia abstracts, 608 MB, indexed once with BM25), runs original GEPA and GEPAgent with the
-reported settings, then scores the seed prompt and both picks on the test split. Runs are written
-to `runs/<benchmark>/{original,agentic}/`; running it again resumes where it stopped. Add `--dry`
-to check the whole pipeline with no API key and no model calls.
-
-Single steps:
-
-```bash
-uv run gepagent settings ifbench --variant agentic                 # print a preset
-uv run gepagent run ifbench --variant agentic --name my-run --set minibatch=10
-uv run gepagent report ifbench my-run
-uv run gepagent test ifbench my-run
-```
-
-For a new run, add `--set distinct_sampling=true` to `gepagent run` to draw each instance
-at most once across the reflection and acceptance minibatches of a step. This applies to both
-shared and per-component streams. The default is `false`, matching the archived runs, where a
-draw spanning two shuffled passes can repeat an instance. Resumed runs use their saved settings.
+Add `--dry` to verify the full pipeline locally with no API key and no model calls. For single-step
+CLI commands, hyperparameter overrides (including the round-robin ablation), and the live run
+dashboard, see [docs/usage.md](docs/usage.md).
 
 ## Acknowledgements
 
-GEPAgent builds on GEPA by Agrawal et al. The search loop, Pareto-based parent choice and
-reflective prompt mutation all come from their work:
+GEPAgent builds on GEPA by Agrawal et al. The Pareto search loop and reflective prompt evolution
+originate from their work:
 
 > Lakshya A Agrawal et al. *GEPA: Reflective Prompt Evolution Can Outperform Reinforcement
 > Learning.* ICLR 2026. [arXiv:2507.19457](https://arxiv.org/abs/2507.19457)

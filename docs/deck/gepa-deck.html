@@ -857,7 +857,7 @@
       <div class="gepa-split pipe-row">
         <div class="pipe-left">
           <figure class="pipe">
-            <svg id="svg-gepa-impr" viewBox="0 0 700 352" role="img" aria-label="GEPAgent: the same flow with a reflection agent and memory, acceptance via Student's t-distribution on a second minibatch, a tie margin in Pareto selection, and an early stop"></svg>
+            <svg id="svg-gepa-impr" viewBox="0 0 700 352" role="img" aria-label="GEPAgent: the same flow with a reflection agent and memory, acceptance via Student's t-distribution on a second minibatch, ε-dominance in Pareto selection, and an early stop"></svg>
           </figure>
           <div class="pipe-notes">
             <h3 class="sub-h" data-k="i_h"></h3>
@@ -1073,7 +1073,7 @@
       <h2 data-k="f_tie_h2"></h2>
       <div class="gepa-split pipe-row">
         <figure class="pipe">
-          <svg id="svg-f-tie" viewBox="0 0 700 352" role="img" aria-label="The tie margin in GEPAgent: highlighted step"></svg>
+          <svg id="svg-f-tie" viewBox="0 0 700 352" role="img" aria-label="ε-dominance in GEPAgent: highlighted step"></svg>
         </figure>
         <div class="algo compact focus-alg">
           <div class="algo-head" data-k="s9_alg_h"></div>
@@ -1100,7 +1100,7 @@
       </div>
     </section>
 
-    <!-- 8: TIE MARGIN -->
+    <!-- 8: EPSILON-DOMINANCE -->
     <section class="slide" data-title-k="st8">
       <h2 data-kh="s7_h2"></h2>
       <div class="fig-split">
@@ -1108,7 +1108,7 @@
           <li data-kh="s7_f1"></li>
           <li>
             <span data-kh="s7_f2"></span>
-            <span class="tex" data-tex="s_{k,i} \;\ge\; s^*_i - \delta_{\text{tie}}"></span>
+            <span class="tex" data-tex="s_{k,i} \;\ge\; s^*_i - \varepsilon"></span>
             <div class="tex-note" data-kh="s7_f2n"></div>
           </li>
           <li data-kh="s7_f3"></li>
@@ -1182,7 +1182,7 @@
         <div class="kp-item kp-judge" data-kh="s10_k2"></div>
       </div>
       <figure class="results-fig">
-        <svg id="svg-results" viewBox="0 0 1160 366" role="img" aria-label="Test score, rollouts and API cost. TutorBench: score 0.417 / 0.512 / 0.563, rollouts 5,040 vs 1,785, cost $28.13 vs $9.51. IFBench: score 0.629 / 0.656 / 0.657, rollouts 3,900 vs 2,580, cost $7.32 vs $5.60. HoVer: score 0.577 / 0.673 / 0.757, rollouts 7,120 vs 3,356, cost $8.10 vs $6.07."></svg>
+        <svg id="svg-results" viewBox="0 0 1160 366" role="img" aria-label="Test score, rollouts and API cost. TutorBench: score 0.417 / 0.512 / 0.571, rollouts 5,040 vs 3,015, search cost $27.66 vs $13.87. IFBench: score 0.627 / 0.656 / 0.697, rollouts 3,900 vs 1,888, search cost $6.79 vs $4.01. HoVer: score 0.577 / 0.673 / 0.810, rollouts 7,120 vs 2,690, search cost $7.78 vs $5.22."></svg>
       </figure>
       <div class="foot">
         <span class="cite"></span>
@@ -1199,7 +1199,7 @@
         <div class="kp-item kp-judge" data-kh="s11_k3"></div>
       </div>
       <figure class="results-fig">
-        <svg id="svg-results-ifb" viewBox="0 0 1160 296" role="img" aria-label="Candidate selection. TutorBench: Pareto front / pool 18 / 71 vs 3 / 12; children kept 70 (26 not better than parent) vs 11 (0). IFBench: 8 / 11 vs 3 / 3; children kept 10 (4 not better) vs 2 (0). HoVer: 12 / 20 vs 4 / 4; children kept 19 (3 not better) vs 3 (0)."></svg>
+        <svg id="svg-results-ifb" viewBox="0 0 1160 296" role="img" aria-label="Candidate selection. TutorBench: Pareto front / pool 18 / 71 vs 5 / 15; children kept 70 (26 not better than parent) vs 14 (0). IFBench: 8 / 11 vs 2 / 2; children kept 10 (4 not better) vs 1 (0). HoVer: 12 / 20 vs 3 / 3; children kept 19 (3 not better) vs 2 (0)."></svg>
       </figure>
       <div class="foot">
         <span class="cite" data-kh="s11_foot"></span>
@@ -1215,7 +1215,7 @@
         <div class="kp-item kp-judge" data-kh="s12_k2"></div>
       </div>
       <figure class="results-fig">
-        <svg id="svg-results-conv" viewBox="0 0 1160 390" role="img" aria-label="Best Pareto-set score against rollouts used. TutorBench: GEPAgent reaches its best score after about 950 rollouts and stops at 1,785; original GEPA keeps improving slowly until about 3,500 rollouts and runs to 5,040. IFBench: GEPAgent reaches its best score after about 1,080 rollouts and stops at 2,580; original GEPA reaches a lower best at about 1,660 rollouts and runs to 3,900. HoVer: GEPAgent reaches its best score after about 2,160 rollouts and stops at 3,356; original GEPA reaches a similar best at about 6,620 rollouts and runs to 7,120."></svg>
+        <svg id="svg-results-conv" viewBox="0 0 1160 390" role="img" aria-label="Best Pareto-set score against rollouts used. TutorBench: GEPAgent reaches its best score at 2,118 rollouts and stops at 3,015; original GEPA reaches a lower best around 3,500 rollouts and runs to 5,040. IFBench: GEPAgent reaches its best score at step 1 (720 rollouts) and stops at 1,888; original GEPA runs to 3,900. HoVer: GEPAgent reaches its best score at 1,197 rollouts and stops at 2,690; original GEPA reaches a lower best around 6,620 rollouts and runs to 7,120."></svg>
       </figure>
       <div class="foot">
         <span class="cite"></span>
@@ -1286,8 +1286,8 @@
       "Keeping a child with Student's t-distribution",
     ],
     st8: [
-      "Tie margin và chọn parent",
-      "Tie margin and parent selection",
+      "Tính trội ε và chọn parent",
+      "ε-dominance and parent selection",
     ],
     st9: [
       "Early stop",
@@ -1297,8 +1297,8 @@
     f_mem_h2: ["Memory trong GEPAgent", "Memory in GEPAgent"],
     st7f: ["Student's t-distribution trong GEPAgent", "Student's t-distribution in GEPAgent"],
     f_accept_h2: ["Student's t-distribution trong GEPAgent", "Student's t-distribution in GEPAgent"],
-    st8f: ["Tie margin trong GEPAgent", "The tie margin in GEPAgent"],
-    f_tie_h2: ["Tie margin trong GEPAgent", "The tie margin in GEPAgent"],
+    st8f: ["Tính trội ε trong GEPAgent", "ε-dominance in GEPAgent"],
+    f_tie_h2: ["Tính trội ε trong GEPAgent", "ε-dominance in GEPAgent"],
     st9f: ["Early stop trong GEPAgent", "Early stop in GEPAgent"],
     f_stop_h2: ["Early stop trong GEPAgent", "Early stop in GEPAgent"],
     st10: ["Kết quả: rollout, chi phí, điểm test", "Results: rollouts, cost, test score"],
@@ -1308,8 +1308,8 @@
     // 1 — Title
     s1_h1: ["GEPAgent: Reflection Agent và cách xử lý noise", "GEPAgent: A Reflection Agent and Noise-Aware Decisions"],
     s1_sub: [
-      "Reflection agent, chấp nhận child theo Student's t-distribution và tie margin trong chọn lọc Pareto.",
-      "The reflection agent, keeping a child with Student's t-distribution, and the tie margin for picking parents.",
+      "Reflection agent, chấp nhận child theo Student's t-distribution và tính trội ε trong chọn lọc Pareto.",
+      "The reflection agent, keeping a child with Student's t-distribution, and ε-dominance for picking parents.",
     ],
     s1_foot: ["Phát triển từ GEPA (Agrawal et al., 2025 / ICLR 2026)", "Builds on GEPA (Agrawal et al., 2025 / ICLR 2026)"],
 
@@ -1421,8 +1421,8 @@
       "<span class='lb lb-d'>2</span><strong>Student's t-distribution</strong> on an unseen ℳ′ (lines 6, 9, 10)",
     ],
     fix4: [
-      "<span class='lb lb-d'>2</span><strong>Tie margin δ<sub>tie</sub></strong> khi chọn parent (dòng 2, 4)",
-      "<span class='lb lb-d'>2</span><strong>Tie margin δ<sub>tie</sub></strong> for picking a parent (lines 2, 4)",
+      "<span class='lb lb-d'>2</span><strong>Tính trội ε</strong> khi chọn parent (dòng 2, 4)",
+      "<span class='lb lb-d'>2</span><strong>ε-dominance</strong> for picking a parent (lines 2, 4)",
     ],
     fix5: [
       "<span class='lb lb-d'>2</span><strong>Early stop</strong> khi K mutation liên tiếp không cải thiện (dòng 3)",
@@ -1530,23 +1530,23 @@
       "<span class='tag-r'>Before:</span> plain GEPA kept a child that scored higher on the same ℳ used to edit it.",
     ],
 
-    // 7 — Tie margin
-    s7_h2: ["Chọn parent: Pareto front với tie margin δ<sub>tie</sub>", "Choosing a Parent: A Pareto Front with Tie Margin δ<sub>tie</sub>"],
+    // 7 — ε-dominance
+    s7_h2: ["Chọn ứng viên cha theo tính trội ε", "Choosing a Parent with ε-Dominance"],
     s7_f1: [
       "<span class='tag-r'>GEPA gốc:</span> chỉ điểm cao nhất tuyệt đối mới vào front, nên chênh lệch nhỏ do noise cũng loại candidate ngang sức.",
       "<span class='tag-r'>Original GEPA:</span> only the exact top score enters the front, so noisy gaps drop equally good candidates.",
     ],
     s7_f2: [
-      "<span class='tag-d'>Vùng đồng hạng δ<sub>tie</sub>:</span> mọi candidate kém điểm cao nhất s*<sub>i</sub> không quá δ<sub>tie</sub> đều vào front:",
-      "<span class='tag-d'>Tie band δ<sub>tie</sub>:</span> any candidate within δ<sub>tie</sub> of the top score s*<sub>i</sub> enters the front:",
+      "<span class='tag-d'>Tính trội ε:</span> mọi candidate kém điểm cao nhất s*<sub>i</sub> không quá ε đều vào front:",
+      "<span class='tag-d'>Additive ε-dominance:</span> any candidate within ε of the top score s*<sub>i</sub> enters the front:",
     ],
     s7_f2n: [
-      "δ<sub>tie</sub> = độ lệch trung vị khi chạy và chấm lại Φ hai lần trên cùng tập instance.",
-      "δ<sub>tie</sub> = median gap from running and grading Φ twice on the same instances.",
+      "TutorBench dùng ε = 0,09 theo trung vị chênh lệch điểm tuyệt đối giữa hai lần chấm.",
+      "TutorBench sets ε to 0.09 from the median absolute score difference across two runs.",
     ],
     s7_f3: [
-      "<span class='tag-a'>Chọn parent:</span> bỏ candidate bị dominated, chọn theo số lần vào front — và với xác suất ε, chọn thẳng điểm TB cao nhất.",
-      "<span class='tag-a'>Parent choice:</span> drop dominated candidates, sample by front count — or pick the best overall mean with probability ε.",
+      "<span class='tag-a'>Chọn parent:</span> bỏ candidate bị dominated, chọn theo số lần vào front — và với xác suất p (<code>best_mean_probability</code>), chọn thẳng điểm TB cao nhất.",
+      "<span class='tag-a'>Parent choice:</span> drop dominated candidates, sample by front count — or pick the best overall mean with probability p (<code>best_mean_probability</code>).",
     ],
 
     // 8 — Early stop
@@ -1571,24 +1571,24 @@
     ],
     s9_alg_h: ["Thuật toán 3 · GEPAgent", "Algorithm 3 · GEPAgent"],
     s9_alg_io: [
-      "<b>Đầu vào:</b> system Φ, 𝒟<sub>train</sub>, metric μ, feedback function μ<sub>f</sub>, budget B; <span class='hl-d'>α, ε, K</span>.",
-      "<b>Input:</b> system Φ, 𝒟<sub>train</sub>, metric μ, feedback function μ<sub>f</sub>, budget B; <span class='hl-d'>α, ε, K</span>.",
+      "<b>Đầu vào:</b> system Φ, 𝒟<sub>train</sub>, metric μ, feedback function μ<sub>f</sub>, budget B; <span class='hl-d'>α, ε, p, K</span>.",
+      "<b>Input:</b> system Φ, 𝒟<sub>train</sub>, metric μ, feedback function μ<sub>f</sub>, budget B; <span class='hl-d'>α, ε, p, K</span>.",
     ],
     s9_a1: [
       "Chia 𝒟<sub>train</sub> thành 𝒟<sub>feedback</sub> và 𝒟<sub>pareto</sub>.",
       "Split 𝒟<sub>train</sub> into 𝒟<sub>feedback</sub> and 𝒟<sub>pareto</sub>.",
     ],
     s9_a2: [
-      "𝒫 ← [Φ]; tính S<sub>Φ</sub> trên 𝒟<sub>pareto</sub> <span class='hl-d'>hai lần → δ<sub>tie</sub></span>. <span class='lb lb-d'>2</span>",
-      "𝒫 ← [Φ]; compute S<sub>Φ</sub> on 𝒟<sub>pareto</sub> <span class='hl-d'>twice → δ<sub>tie</sub></span>. <span class='lb lb-d'>2</span>",
+      "𝒫 ← [Φ]; tính S<sub>Φ</sub> trên 𝒟<sub>pareto</sub>. <span class='lb lb-d'>2</span>",
+      "𝒫 ← [Φ]; compute S<sub>Φ</sub> on 𝒟<sub>pareto</sub>. <span class='lb lb-d'>2</span>",
     ],
     s9_a3: [
       "<span class='kw'>WHILE</span> còn budget B <span class='hl-d'>và chưa có K mutation liên tiếp không cải thiện</span> <span class='kw'>DO</span> <span class='lb lb-d'>2</span>",
       "<span class='kw'>WHILE</span> budget B not exhausted <span class='hl-d'>and no K mutations in a row without improvement</span> <span class='kw'>DO</span> <span class='lb lb-d'>2</span>",
     ],
     s9_a4: [
-      "k ← <span class='fn'>SelectCandidate</span>(𝒫, S, <span class='hl-d'>δ<sub>tie</sub>, ε</span>) <span class='lb lb-d'>2</span>",
-      "k ← <span class='fn'>SelectCandidate</span>(𝒫, S, <span class='hl-d'>δ<sub>tie</sub>, ε</span>) <span class='lb lb-d'>2</span>",
+      "k ← <span class='fn'>SelectCandidate</span>(𝒫, S, <span class='hl-d'>ε, p</span>) <span class='lb lb-d'>2</span>",
+      "k ← <span class='fn'>SelectCandidate</span>(𝒫, S, <span class='hl-d'>ε, p</span>) <span class='lb lb-d'>2</span>",
     ],
     s9_a5: [
       "j ← <span class='fn'>SelectModule</span>(Φ<sub>k</sub>) <span class='cm'>// round-robin, child kế thừa vị trí của parent</span>",
@@ -1827,7 +1827,7 @@
     // middle: the input both receive; the same minibatch â³
     const yIn = 216, inW = 500, inH = 32;
     el(svg, "rect", { x: X[1] - inW / 2 + 60, y: yIn - inH / 2, width: inW, height: inH, rx: 15, fill: "#fff", stroke: C.rule, "stroke-width": 1.3 });
-    labelText(svg, X[1] + 60, yIn + 5, t("Đầu vào: Φ_k, module j, ℳ, scores, feedbacks, traces từ μ_f", "Input: Φ_k, module j, ℳ, scores, feedbacks, traces from μ_f"),
+    labelText(svg, X[1] + 60, yIn + 5, t("Đầu vào: Φ_k, ℳ, scores, feedbacks, traces từ μ_f", "Input: Φ_k, ℳ, scores, feedbacks, traces from μ_f"),
       { "text-anchor": "middle", style: `font-size:14.5px; font-weight:500; fill:${C.ink}` });
     arrow(`M${X[1]},${yIn - inH / 2 - 2} V${y0 + R + 4}`, "ink");
     arrow(`M${X[1]},${yIn + inH / 2 + 2} V${y1 - R - 4}`, "ink");
@@ -1840,8 +1840,8 @@
       t("lặp đến khi submit", "repeat until submit"));
 
     step(X[0], y1, "book", t("Đọc memory", "Read memory"), { go: "7", color: C.tutor, soft: C.tutorSoft });
-    step(X[1], y1, "chat", t("Đọc instance và prompt", "Read instances, prompt"), { color: ST.read, soft: ST.readSoft });
-    step(X[2], y1, "pencil", t("Sửa prompt", "Edit the prompt"), { color: ST.edit, soft: ST.editSoft });
+    step(X[1], y1, "chat", t("Đọc instance và prompt", "Read instances, prompts"), { color: ST.read, soft: ST.readSoft });
+    step(X[2], y1, "pencil", t("Sửa prompt", "Edit prompts"), { color: ST.edit, soft: ST.editSoft });
     step(X[3], y1, "replay", t("Chạy lại\nℳ", "Rerun\non ℳ"), { color: ST.replay, soft: ST.replaySoft });
 
     arrow(`M${X[3] + R + 3},${y1} H${X[3] + 66} V${y2} H${X[3] + R + 4}`, "ink");
@@ -2008,7 +2008,7 @@
   }
 
   // =========================================================================
-  // 7: Side-by-side single-instance illustration: exact top vs tie margin
+  // 7: Side-by-side single-instance illustration: exact top vs ε-dominance
   // =========================================================================
   function drawTie() {
     const svg = document.getElementById("svg-tie");
@@ -2018,21 +2018,21 @@
       { name: "Φ_2", color: C.agent, v: 0.79 },
       { name: "Φ_3", color: C.muted, v: 0.52 },
     ];
-    const delta = 0.12;
+    const epsilonDominance = 0.12;
     const top = Math.max(...cands.map((c) => c.v));
     const yB = 268, yT = 82, Y = (v) => yB - v * (yB - yT);
     const panels = [
       {
         x: 24, w: 246, useTie: false,
-        title: t("GEPA gốc (không có δ_tie)", "Original GEPA (no δ_tie)"),
+        title: t("GEPA gốc (ε = 0)", "Original GEPA (ε = 0)"),
         cap1: t("Chênh lệch nhỏ do noise", "Tiny noisy gap"),
         cap2: t("→ chỉ Φ_1 vào front", "→ only Φ_1 enters front"),
         capColor: C.drop,
       },
       {
         x: 320, w: 246, useTie: true,
-        title: t("GEPAgent (có δ_tie)", "GEPAgent (with δ_tie)"),
-        cap1: t("Φ_2 nằm trong vùng δ_tie", "Φ_2 falls inside δ_tie band"),
+        title: t("GEPAgent (ε = 0,12)", "GEPAgent (ε = 0.12)"),
+        cap1: t("Φ_2 cách điểm cao nhất ≤ ε", "Φ_2 is within ε of the best"),
         cap2: t("→ cả Φ_1 và Φ_2 vào front", "→ both Φ_1 & Φ_2 enter front"),
         capColor: C.tutor,
       },
@@ -2044,14 +2044,14 @@
     panels.forEach((p) => {
       subText(svg, p.x + p.w / 2, 26, p.title, { "text-anchor": "middle", class: "label-sm", style: `fill:${p.useTie ? C.ink : C.muted}` });
 
-      const yTop = Y(top), yLow = Y(top - delta);
+      const yTop = Y(top), yLow = Y(top - epsilonDominance);
       // Tie band on right panel
       if (p.useTie) {
         el(svg, "rect", { x: p.x + 24, y: yTop, width: p.w - 30, height: yLow - yTop, rx: 4, fill: C.judgeSoft, "fill-opacity": 0.9 });
         el(svg, "line", { x1: p.x + 24, x2: p.x + p.w - 6, y1: yLow, y2: yLow, stroke: C.judge, "stroke-width": 1.6, "stroke-dasharray": "5 3" });
         const bx = p.x + p.w - 2;
         el(svg, "path", { d: `M${bx - 4},${yTop} H${bx} V${yLow} H${bx - 4}`, fill: "none", stroke: C.judge, "stroke-width": 1.4 });
-        subText(svg, bx + 5, (yTop + yLow) / 2 + 4, "δ_tie", { class: "note", style: `fill:${C.judge}; font-weight:600` });
+        subText(svg, bx + 5, (yTop + yLow) / 2 + 4, "ε", { class: "note", style: `fill:${C.judge}; font-weight:600` });
       }
       el(svg, "line", { x1: p.x + 24, x2: p.x + p.w - 6, y1: yTop, y2: yTop, stroke: C.ink, "stroke-width": 1.2, "stroke-dasharray": "3 3" });
       subText(svg, p.x + 20, yTop + 4, "s*_i", { "text-anchor": "end", class: "note", style: `fill:${C.muted}; font-weight:600` });
@@ -2063,7 +2063,7 @@
       const bw = 44, gap = 22;
       const startX = p.x + 24 + ((p.w - 30) - (3 * bw + 2 * gap)) / 2;
       cands.forEach((c, j) => {
-        const inFront = p.useTie ? c.v >= top - delta - 1e-9 : c.v >= top - 1e-9;
+        const inFront = p.useTie ? c.v >= top - epsilonDominance - 1e-9 : c.v >= top - 1e-9;
         const bx = startX + j * (bw + gap);
         const by = Y(c.v);
         el(svg, "rect", {
@@ -2154,27 +2154,27 @@
   const RESULT_BENCHES = [
     {
       name: "TutorBench",
-      score: { seed: 0.417, orig: 0.512, impr: 0.563 },
-      rollouts: { orig: 5040, impr: 1785 },
-      cost: { orig: { rollout: 8.055, reflect: 19.605, test: 0.471 }, impr: { rollout: 2.97, reflect: 6.02, test: 0.517 } },
-      pool: { orig: { pool: 71, front: 18 }, impr: { pool: 12, front: 3 } },
-      kept: { orig: { kept: 70, bad: 26 }, impr: { kept: 11, bad: 0 } },
+      score: { seed: 0.417, orig: 0.512, impr: 0.571 },
+      rollouts: { orig: 5040, impr: 3015 },
+      cost: { orig: { rollout: 8.06, reflect: 19.60 }, impr: { rollout: 5.62, reflect: 8.25 } },
+      pool: { orig: { pool: 71, front: 18 }, impr: { pool: 15, front: 5 } },
+      kept: { orig: { kept: 70, bad: 26 }, impr: { kept: 14, bad: 0 } },
     },
     {
       name: "IFBench",
-      score: { seed: 0.629, orig: 0.656, impr: 0.657 },
-      rollouts: { orig: 3900, impr: 2580 },
-      cost: { orig: { rollout: 5.17, reflect: 1.62, test: 0.533 }, impr: { rollout: 3.317, reflect: 1.776, test: 0.511 } },
-      pool: { orig: { pool: 11, front: 8 }, impr: { pool: 3, front: 3 } },
-      kept: { orig: { kept: 10, bad: 4 }, impr: { kept: 2, bad: 0 } },
+      score: { seed: 0.627, orig: 0.656, impr: 0.697 },
+      rollouts: { orig: 3900, impr: 1888 },
+      cost: { orig: { rollout: 5.17, reflect: 1.62 }, impr: { rollout: 2.49, reflect: 1.52 } },
+      pool: { orig: { pool: 11, front: 8 }, impr: { pool: 2, front: 2 } },
+      kept: { orig: { kept: 10, bad: 4 }, impr: { kept: 1, bad: 0 } },
     },
     {
       name: "HoVer",
-      score: { seed: 0.577, orig: 0.673, impr: 0.757 },
-      rollouts: { orig: 7120, impr: 3356 },
-      cost: { orig: { rollout: 5.434, reflect: 2.349, test: 0.317 }, impr: { rollout: 2.979, reflect: 2.715, test: 0.374 } },
-      pool: { orig: { pool: 20, front: 12 }, impr: { pool: 4, front: 4 } },
-      kept: { orig: { kept: 19, bad: 3 }, impr: { kept: 3, bad: 0 } },
+      score: { seed: 0.577, orig: 0.673, impr: 0.810 },
+      rollouts: { orig: 7120, impr: 2690 },
+      cost: { orig: { rollout: 5.43, reflect: 2.35 }, impr: { rollout: 2.96, reflect: 2.26 } },
+      pool: { orig: { pool: 20, front: 12 }, impr: { pool: 3, front: 3 } },
+      kept: { orig: { kept: 19, bad: 3 }, impr: { kept: 2, bad: 0 } },
     },
   ];
 
@@ -2228,7 +2228,7 @@
     const op = (strong) => (strong ? 0.95 : 0.65);
     const bottom = drawResultGrid(svg, [R.seed, R.orig, R.impr], [
       { x: X[0], title: t("Điểm TB trên test", "Mean test score"), draw: (b, r, y, x, strong, bar) => {
-        const v = b.score[r.key], w = SPAN * v / 0.8;
+        const v = b.score[r.key], w = SPAN * v / 0.85;
         bar(x, y, w, r.color, op(strong));
         return [w, v.toFixed(3)];
       } },
@@ -2238,30 +2238,28 @@
         bar(x, y, w, r.color, op(strong));
         return [w, v.toLocaleString("en-US")];
       } },
-      { x: X[2], title: t("Chi phí", "Cost"), draw: (b, r, y, x, strong, bar) => {
+      { x: X[2], title: t("Chi phí tìm kiếm", "Search cost"), draw: (b, r, y, x, strong, bar) => {
         if (r.key === "seed") return null;
-        const total = (c) => c.rollout + c.reflect + c.test;
+        const total = (c) => c.rollout + c.reflect;
         const c = b.cost[r.key], k = SPAN / total(b.cost.orig), o = strong ? 0.9 : 0.55;
-        const wR = c.rollout * k, wF = c.reflect * k, wT = c.test * k;
+        const wR = c.rollout * k, wF = c.reflect * k;
         bar(x, y, wR, C.tutor, o);
         bar(x + wR + 1.5, y, wF - 1.5, C.agent, o);
-        bar(x + wR + wF + 1.5, y, wT - 1.5, C.judge, o);
         const usd = (v) => `$${v.toFixed(2)}`;
         const html = `<strong>${b.name}, ${r.label}</strong>`
           + `<span style="color:${C.tutor}">${t("Rollout", "Rollouts")}: ${usd(c.rollout)}</span><br>`
-          + `<span style="color:${C.agent}">Reflection: ${usd(c.reflect)}</span><br>`
-          + `<span style="color:${C.judge}">Test: ${usd(c.test)}</span>`
+          + `<span style="color:${C.agent}">Reflection: ${usd(c.reflect)}</span>`
           + `<strong style="margin:4px 0 0">${t("Tổng", "Total")}: ${usd(total(c))}</strong>`;
-        const hit = el(svg, "rect", { x, y: y - 4, width: wR + wF + wT + 70, height: 28, fill: "transparent", style: "cursor:default" });
+        const hit = el(svg, "rect", { x, y: y - 4, width: wR + wF + 70, height: 28, fill: "transparent", style: "cursor:default" });
         const tipEl = document.getElementById("tip");
         const move = (e) => { tipEl.style.left = `${e.clientX + 14}px`; tipEl.style.top = `${e.clientY + 14}px`; };
         hit.addEventListener("mouseenter", (e) => { tipEl.innerHTML = html; move(e); tipEl.classList.add("on"); });
         hit.addEventListener("mousemove", move);
         hit.addEventListener("mouseleave", () => tipEl.classList.remove("on"));
-        return [wR + wF + wT, `$${total(c).toFixed(2)}`];
+        return [wR + wF, `$${total(c).toFixed(2)}`];
       } },
     ], SPAN);
-    drawResultLegend(svg, X[2], bottom + 8, [[[[C.tutor, 0.85]], t("Rollout", "Rollouts"), 104], [[[C.agent, 0.85]], "Reflection", 118], [[[C.judge, 0.85]], "Test", 80]]);
+    drawResultLegend(svg, X[2], bottom + 8, [[[[C.tutor, 0.85]], t("Rollout", "Rollouts"), 104], [[[C.agent, 0.85]], "Reflection", 118]]);
     svg.setAttribute("viewBox", `0 0 1160 ${bottom + 26}`);
   }
 
@@ -2301,20 +2299,20 @@
     {
       name: "TutorBench", budget: 5000,
       orig: { start: 150, seed: 0.4159, steps: [[65,0.4203],[65,0.4243],[65,0.4377],[65,0.4484],[65,0.4484],[65,0.455],[65,0.4747],[65,0.4747],[65,0.4747],[65,0.5018],[65,0.5018],[65,0.5018],[65,0.5033],[65,0.5033],[65,0.5033],[65,0.5033],[65,0.5033],[65,0.5033],[65,0.5033],[65,0.5096],[65,0.5096],[65,0.5096],[65,0.5096],[65,0.5096],[65,0.5096],[65,0.5096],[40,0.5096],[65,0.5096],[65,0.5096],[65,0.5096],[65,0.5096],[65,0.5208],[65,0.5208],[65,0.5208],[65,0.5208],[65,0.5208],[65,0.5274],[65,0.5274],[40,0.5274],[65,0.5274],[65,0.5274],[65,0.5283],[65,0.5283],[65,0.5283],[40,0.5283],[65,0.5283],[65,0.5283],[65,0.5283],[65,0.5283],[65,0.5283],[65,0.5349],[65,0.5349],[40,0.5349],[65,0.5349],[40,0.5349],[20,0.5349],[65,0.5349],[65,0.5349],[65,0.5349],[65,0.5349],[65,0.5349],[65,0.5349],[65,0.5349],[40,0.5349],[65,0.5349],[65,0.5349],[40,0.5349],[65,0.5349],[65,0.5349],[65,0.5349],[65,0.5349],[65,0.5349],[65,0.5349],[65,0.5349],[40,0.5349],[65,0.5349],[65,0.5349],[65,0.5349],[65,0.5349]] },
-      impr: { start: 150, seed: 0.4208, steps: [[80,0.4208],[105,0.4433],[105,0.4504],[105,0.4703],[105,0.51],[105,0.5368],[105,0.5626],[105,0.5626],[80,0.5626],[80,0.5626],[105,0.5626],[105,0.5626],[105,0.5626],[105,0.5626],[80,0.5626],[80,0.5626],[80,0.5626]] },
+      impr: { start: 150, seed: 0.4074, steps: [[130,0.4654],[75,0.4654],[99,0.4654],[95,0.4654],[100,0.4733],[80,0.4733],[76,0.4733],[105,0.4765],[155,0.4891],[126,0.5287],[94,0.5287],[130,0.552],[80,0.552],[80,0.552],[130,0.552],[80,0.552],[80,0.552],[70,0.552],[78,0.552],[105,0.556],[80,0.556],[125,0.556],[74,0.556],[75,0.556],[99,0.556],[130,0.556],[74,0.556],[80,0.556],[80,0.556],[80,0.556]] },
       yMin: 0.40, yMax: 0.58,
     },
     {
       name: "IFBench", budget: 3600,
       orig: { start: 300, seed: 0.45, steps: [[340,0.4617],[340,0.4682],[340,0.4682],[340,0.4916],[40,0.4916],[40,0.4916],[40,0.4916],[340,0.4916],[340,0.4916],[40,0.4916],[40,0.4916],[340,0.4916],[340,0.4916],[340,0.4916],[340,0.4916]] },
-      impr: { start: 300, seed: 0.445, steps: [[120,0.445],[120,0.445],[120,0.445],[420,0.5084],[120,0.5084],[120,0.5084],[120,0.5084],[120,0.5084],[420,0.5084],[120,0.5084],[120,0.5084],[120,0.5084],[120,0.5084],[120,0.5084]] },
-      yMin: 0.43, yMax: 0.52,
+      impr: { start: 300, seed: 0.4431, steps: [[420,0.4766],[120,0.4766],[120,0.4766],[116,0.4766],[120,0.4766],[120,0.4766],[110,0.4766],[110,0.4766],[120,0.4766],[120,0.4766],[112,0.4766]] },
+      yMin: 0.43, yMax: 0.51,
     },
     {
       name: "HoVer", budget: 7000,
       orig: { start: 300, seed: 0.5667, steps: [[340,0.57],[340,0.6267],[340,0.6267],[340,0.6267],[340,0.6267],[340,0.6267],[340,0.6733],[340,0.6733],[340,0.6733],[340,0.6733],[340,0.6733],[340,0.6733],[340,0.6767],[340,0.6767],[40,0.6767],[340,0.68],[340,0.68],[40,0.68],[40,0.68],[340,0.6833],[40,0.6833],[40,0.6833],[340,0.7033],[40,0.7033],[40,0.7033],[40,0.7033],[40,0.7033],[340,0.7033]] },
-      impr: { start: 300, seed: 0.54, steps: [[120,0.54],[420,0.6333],[120,0.6333],[420,0.66],[120,0.66],[120,0.66],[120,0.66],[420,0.7],[120,0.7],[120,0.7],[120,0.7],[120,0.7],[120,0.7],[118,0.7],[120,0.7],[118,0.7],[120,0.7],[120,0.7]] },
-      yMin: 0.52, yMax: 0.72,
+      impr: { start: 300, seed: 0.54, steps: [[120,0.54],[120,0.54],[120,0.54],[117,0.54],[420,0.79],[120,0.79],[120,0.79],[120,0.79],[417,0.79],[120,0.79],[120,0.79],[120,0.79],[116,0.79],[120,0.79],[120,0.79]] },
+      yMin: 0.52, yMax: 0.82,
     },
   ];
 
@@ -2347,7 +2345,10 @@
         peaks.forEach(([px, py]) => el(svg, "circle", { cx: sx(px), cy: sy(py), r: 3.5, fill: r.color }));
         // end of run
         el(svg, "line", { x1: sx(x), x2: sx(x), y1: sy(y) - 7, y2: sy(y) + 7, stroke: r.color, "stroke-width": 2.6 });
-        el(svg, "text", { ...(strong ? { x: sx(x), y: sy(y) - 14, "text-anchor": "middle" } : { x: sx(x) + 10, y: sy(y) + 5 }), style: `font-size:14px; font-weight:${strong ? 700 : 500}; fill:${C.ink}` }, x.toLocaleString("en-US"));
+        const labelPos = strong && b.name === "IFBench"
+          ? { x: sx(x) + 10, y: sy(y) + 5 }
+          : (strong ? { x: sx(x), y: sy(y) - 14, "text-anchor": "middle" } : { x: sx(x) + 10, y: sy(y) + 5 });
+        el(svg, "text", { ...labelPos, style: `font-size:14px; font-weight:${strong ? 700 : 500}; fill:${C.ink}` }, x.toLocaleString("en-US"));
       });
 
       // Hover: a vertical guide at the pointer's rollout count, both runs' best score there.
@@ -2462,7 +2463,7 @@
     box(gPar, 318, 56, 130, 60, { stroke: jS, fill: jF, sw: hi ? 1.7 : 1.3, rx: 7 });
     txt(gPar, 383, impr ? 75 : 81, "Pareto filtering", 12, jS, 600);
     txt(gPar, 383, impr ? 91 : 98, t("chọn parent Φ_k", "pick parent Φ_k"), 10.5, C.muted);
-    if (impr) txt(gPar, 383, 107, t("với tie margin δ_tie", "with tie margin δ_tie"), 10.5, J, 600);
+    if (impr) txt(gPar, 383, 107, t("với tính trội ε", "with ε-dominance"), 10.5, J, 600);
 
     // propose a new candidate
     const gProp = part("propose");

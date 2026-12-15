@@ -1,0 +1,39 @@
+{
+ "tutor": {
+  "calls": 2116,
+  "input_tokens": 4325539,
+  "cached_tokens": 231876,
+  "cache_write_tokens": 0,
+  "output_tokens": 2334500,
+  "reasoning_tokens": 1580098,
+  "usd": 1.58
+ },
+ "judge": {
+  "calls": 2124,
+  "input_tokens": 5486135,
+  "cached_tokens": 20001,
+  "cache_write_tokens": 0,
+  "output_tokens": 2835478,
+  "reasoning_tokens": 1918660,
+  "usd": 1.96
+ },
+ "reflection": {
+  "calls": 225,
+  "input_tokens": 11919639,
+  "cached_tokens": 10682319,
+  "cache_write_tokens": 1232225,
+  "output_tokens": 79225,
+  "reasoning_tokens": 11702,
+  "usd": 6.02
+ },
+ "all": {
+  "calls": 4465,
+  "input_tokens": 21731313,
+  "cached_tokens": 10934196,
+  "cache_write_tokens": 1232225,
+  "output_tokens": 5249203,
+  "reasoning_tokens": 3510460,
+  "usd": 9.56,
+  "final_rescoring_usd": "0.53547513"
+ }
+}

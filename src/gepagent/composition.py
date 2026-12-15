@@ -19,7 +19,13 @@ from gepagent.application.store import BudgetGuard, RolloutStore
 from gepagent.domain.acceptance import AcceptanceRule, FixedMargin, PairedTTest, StrictImprovement
 from gepagent.domain.memory import Memory
 from gepagent.domain.selection import ParetoSelector
-from gepagent.domain.settings import Acceptance, MinibatchStream, ReflectorKind, Settings
+from gepagent.domain.settings import (
+    Acceptance,
+    ComponentSelection,
+    MinibatchStream,
+    ReflectorKind,
+    Settings,
+)
 from gepagent.domain.stopping import FirstOf, MaxSteps, RolloutBudget, StallLimit, StopRule
 from gepagent.infrastructure.files import RunFolder
 from gepagent.infrastructure.openai_gateway import OpenAIGateway
@@ -47,7 +53,10 @@ def stop_rule(settings: Settings) -> StopRule:
 def sampler[I: Instance](
     benchmark: Benchmark[I], settings: Settings, feedback: list[I]
 ) -> MinibatchSampler[I]:
-    if settings.minibatch_stream is MinibatchStream.SHARED:
+    if (
+        settings.component_selection is ComponentSelection.MULTI
+        or settings.minibatch_stream is MinibatchStream.SHARED
+    ):
         return SharedSampler(
             feedback,
             seed=settings.seed,
@@ -113,7 +122,9 @@ def build_run(
         repository=folder,
         store=store,
         reflector=reflector(settings, gateway),
-        selector=ParetoSelector(settings.tie_margin, settings.epsilon, settings.top_n),
+        selector=ParetoSelector(
+            settings.epsilon_dominance, settings.best_mean_probability, settings.top_n
+        ),
         sampler=sampler(benchmark, settings, feedback),
         acceptance=acceptance_rule(settings),
         stop=stop_rule(settings),

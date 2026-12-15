@@ -10,9 +10,10 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from gepagent.adapters.tutorbench.data import Sample
+from gepagent.adapters.tutorbench.task import SEED_PROMPTS
 from gepagent.application.ports import LineageTexts, MutationView, Rollout
 from gepagent.application.reflection.tools import function_tool
-from gepagent.domain.settings import Settings
+from gepagent.domain.settings import ComponentSelection, Settings
 
 USE_CASES = {
     "USE_CASE_1": "adaptive explanation: the student asked a question, got an explanation, and "
@@ -69,6 +70,44 @@ class TutorBenchProfile:
 
     def instructions(self, settings: Settings) -> str:
         r = settings.reflection
+        multi = settings.component_selection is ComponentSelection.MULTI
+        turns = "" if r.max_turns is None else f"{r.max_turns} LLM turns and "
+        final_note = (
+            " Your final turn only allows submit, so save your draft beforehand."
+            if r.budget_notices
+            else ""
+        )
+        if multi:
+            scope = (
+                f"There are six system prompts, one per use case and modality (text, or with an "
+                f"image): {', '.join(SEED_PROMPTS)}. Each sample in your minibatch of "
+                f"{settings.minibatch} samples is explicitly tagged with the prompt component that "
+                "produced the Tutor's reply. You may edit one or more of the six prompts in this "
+                "mutation (call edit_prompt once per prompt you want to change). After you submit, "
+                f"the parent and your child are both run on an unseen acceptance minibatch of "
+                f"{settings.acceptance_minibatch} other samples that use the prompt(s) you "
+                "edited, and the child is kept only if its mean there beats the parent's by more "
+                "than the noise margin."
+            )
+            edit_step = (
+                "find failures that repeat across samples, decide which prompt component(s) caused "
+                "them, edit those prompt(s) with edit_prompt(component, text), replay your draft "
+                "on samples where it should help (and some where it could hurt), and submit."
+            )
+        else:
+            scope = (
+                "There are six system prompts, one per use case and modality (text, or with an "
+                "image). You change one of them in this mutation: the one named in your first "
+                f"message. You get the parent's scored replies on a minibatch of "
+                f"{settings.minibatch} samples that use it. After you submit, the parent and your "
+                f"child are both run on a second minibatch of {settings.acceptance_minibatch} "
+                "other samples of this prompt that you never see, and the child is kept only if "
+                "its mean there beats the parent's by more than the noise margin."
+            )
+            edit_step = (
+                "find failures that repeat across samples, edit the prompt, replay your draft on "
+                "samples where it should help (and some where it could hurt), and submit."
+            )
         return f"""You improve the system prompt of an AI tutor on TutorBench, a benchmark of \
 tutoring conversations in high school and college science and math. The tutor gets one system \
 prompt and the conversation, and writes one reply. Expert teachers wrote a rubric for each \
@@ -76,26 +115,18 @@ sample; a judge model decides for each criterion whether the reply meets it. The
 score is the weighted share of criteria met: critical criteria weigh 5, others 1, and a \
 "must not happen" criterion that the reply violates subtracts 5.
 
-There are six system prompts, one per use case and modality (text, or with an image). You \
-change one of them in this mutation: the one named in your first message. You get the parent's \
-scored replies on a minibatch of {settings.minibatch} samples that use it. After you submit, \
-the parent and your child are both run on a second minibatch of {settings.acceptance_minibatch} \
-other samples of this prompt that you never see, and the child is kept only if its mean there \
-beats the parent's by more than the noise margin. A kept child is then scored on further \
-held-out samples. So a change that only fits your minibatch fails; aim at failures that will \
-recur on any samples of this kind.
+{scope} A kept child is then scored on further held-out samples. So a change that only fits your \
+minibatch fails; aim at failures that will recur on any samples of this kind.
 
 Work like this: read the samples, above all the low scores and the critical criteria not met, \
-find failures that repeat across samples, edit the prompt, replay your draft on samples where \
-it should help (and some where it could hurt), and submit. Replay has {r.replay_rollouts} \
-rollouts in total. You have at most {r.tool_call_budget} tool calls. Every turn resends the \
-whole conversation, so be efficient with turns: call several tools in one turn when you can \
-(for example read several samples at once), read the samples that tell you something rather \
-than all of them, and replay with a purpose. Do not cut corners that matter, though: read and \
-replay enough to trust the change. Write general instructions about how to tutor and how to \
-answer this kind of task; never rules for one sample, its topic or its numbers. The prompt \
-holds at most {r.prompt_characters:,} characters. The judge never sees the prompt, only the \
-reply."""
+{edit_step} Replay has {r.replay_rollouts} rollouts in total. You have at most \
+{turns}{r.tool_call_budget} tool calls.{final_note} Every turn resends the whole conversation, so \
+be efficient with turns: call several tools in one turn when you can (for example read several \
+samples at once), read the samples that tell you something rather than all of them, and replay \
+with a purpose. Do not cut corners that matter, though: read and replay enough to trust the \
+change. Write general instructions about how to tutor and how to answer this kind of task; never \
+rules for one sample, its topic or its numbers. Each prompt holds at most \
+{r.prompt_characters:,} characters. The judge never sees the prompt, only the reply."""
 
     def memory_instructions(self, settings: Settings) -> str:
         r = settings.reflection
@@ -149,14 +180,66 @@ the evidence in front of you contradicts."""
                 },
                 ["sample_ids"],
             )
+        multi = settings.component_selection is ComponentSelection.MULTI
+        read_prompt = (
+            function_tool(
+                "read_prompt",
+                "The full text of one prompt component (or all components if omitted) in an "
+                "ancestor or in one of the rejected mutations listed in your first message.",
+                {
+                    "id": {"type": "string"},
+                    "component": {
+                        "type": "string",
+                        "enum": list(SEED_PROMPTS),
+                        "description": "Prompt component to read; omit to read all.",
+                    },
+                },
+                ["id"],
+            )
+            if multi
+            else function_tool(
+                "read_prompt",
+                "The full text of this prompt in an ancestor or in one of the rejected mutations "
+                "listed in your first message.",
+                {"id": {"type": "string"}},
+                ["id"],
+            )
+        )
+        edit_prompt = (
+            function_tool(
+                "edit_prompt",
+                "Replaces your draft of the specified prompt component with this full text. Call "
+                "once per component you want to edit in this step. At most "
+                f"{r.prompt_characters:,} characters per prompt; a longer text is refused.",
+                {
+                    "component": {
+                        "type": "string",
+                        "enum": list(SEED_PROMPTS),
+                        "description": "Which of the six tutor prompts to edit.",
+                    },
+                    "text": {"type": "string"},
+                },
+                ["component", "text"],
+            )
+            if multi
+            else function_tool(
+                "edit_prompt",
+                "Replaces your draft of the prompt being changed with this full text. At most "
+                f"{r.prompt_characters:,} characters; a longer text is refused. Returns the "
+                "character count.",
+                {"text": {"type": "string"}},
+                ["text"],
+            )
+        )
         return [
             read,
             function_tool(
                 "replay",
-                "Runs your draft prompt (the parent's if you have not edited it) on minibatch "
-                "samples and judges each reply: score, the criteria not met with reasons, and the "
-                f"reply. {r.replay_rollouts} rollouts (samples times runs) per mutation in total, "
-                "split across calls as you like; each counts against the run's rollout budget.",
+                "Runs your current draft prompt(s) (falling back to the parent's for any prompt "
+                "you have not edited) on minibatch samples and judges each reply: score, the "
+                f"criteria not met with reasons, and the reply. {r.replay_rollouts} rollouts "
+                "(samples times runs) per mutation in total, split across calls as you like; each "
+                "counts against the run's rollout budget.",
                 {
                     "sample_ids": {"type": "array", "items": {"type": "string"}},
                     "times": {
@@ -166,21 +249,8 @@ the evidence in front of you contradicts."""
                 },
                 ["sample_ids"],
             ),
-            function_tool(
-                "read_prompt",
-                "The full text of this prompt in an ancestor or in one of the rejected mutations "
-                "listed in your first message.",
-                {"id": {"type": "string"}},
-                ["id"],
-            ),
-            function_tool(
-                "edit_prompt",
-                "Replaces your draft of the prompt being changed with this full text. At most "
-                f"{r.prompt_characters:,} characters; a longer text is refused. Returns the "
-                "character count.",
-                {"text": {"type": "string"}},
-                ["text"],
-            ),
+            read_prompt,
+            edit_prompt,
         ]
 
     def edit_memory_tool(self, settings: Settings) -> dict[str, Any]:
@@ -221,6 +291,41 @@ the evidence in front of you contradicts."""
         )
 
     def opening(self, context: MutationView[Sample], lineage: str) -> str:
+        scores = [_score(r) for r in context.parent_rows.values()]
+        mean = sum(scores) / len(scores) if scores else 0.0
+        if context.component is None:
+            rows = []
+            for sample in context.batch:
+                rollout = context.parent_rows.get(sample.id)
+                if rollout is None:
+                    continue
+                pairs = list(zip(sample.criteria, _verdicts(rollout), strict=True))
+                unmet = sum(1 for c, v in pairs if c.weight == 5 and not v["met"])
+                violated = sum(1 for c, v in pairs if c.weight < 0 and not v["met"])
+                rows.append(
+                    f"- {sample.id} [{sample.component} | {sample.subject}]: "
+                    f"{_score(rollout):.3f}, critical not met {unmet}, violated {violated}"
+                )
+            blocks = []
+            for name in context.components:
+                use_case, modality = name.split("/")
+                prompt = context.parent.prompts[name]
+                blocks.append(
+                    f"{name} ({USE_CASES[use_case]}; "
+                    f"{'with image' if modality == 'image' else 'text only'}; "
+                    f"{len(prompt)} characters):\n"
+                    f'<prompt component="{name}">\n{prompt}\n</prompt>'
+                )
+            return (
+                f"Parent {context.parent.id} — all six editable prompts (you may edit one or more "
+                "in this step with edit_prompt(component, text)):\n\n"
+                + "\n\n".join(blocks)
+                + f"\n\nMinibatch, the parent's scores (mean {mean:.3f}; each sample shows the "
+                "prompt component that produced its reply):\n"
+                + "\n".join(rows)
+                + "\n\n"
+                + lineage
+            )
         use_case, modality = context.component.split("/")
         rows = []
         for sample in context.batch:
@@ -234,8 +339,6 @@ the evidence in front of you contradicts."""
                 f"- {sample.id} ({sample.subject}): {_score(rollout):.3f}, critical not met "
                 f"{unmet}, violated {violated}"
             )
-        scores = [_score(r) for r in context.parent_rows.values()]
-        mean = sum(scores) / len(scores) if scores else 0.0
         prompt = context.parent.prompts[context.component]
         return (
             f"The prompt to change: {context.component}, {USE_CASES[use_case]}; "
@@ -260,6 +363,7 @@ the evidence in front of you contradicts."""
 
     def read_block(self, instance: Sample, rollout: Rollout) -> str:
         return (
+            f"Prompt component: {instance.component} (subject: {instance.subject})\n\n"
             f"{conversation_text(instance)}\n\nThe parent's reply:\n{rollout.data['reply']}\n\n"
             f"{feedback_text(instance, rollout)}"
         )
@@ -311,9 +415,7 @@ the evidence in front of you contradicts."""
     # The verdict -----------------------------------------------------------------------------
 
     def acceptance_where(self, held: int) -> str:
-        return (
-            "the acceptance minibatch, a second set of samples of this prompt that you did not see"
-        )
+        return f"the unseen acceptance minibatch ({held} samples you did not see)"
 
     def metric_summary(
         self,

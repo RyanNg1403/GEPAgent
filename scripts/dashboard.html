@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>HoVer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --bg: #f6f7f5; --ink: #18242b; --ink-2: #42525b; --ink-3: #84939a;
+    --rule: #d6dddf; --grid: #e6ebec;
+    --agentic: #00876f; --original: #a8711c; --seed: #84939a; --bad: #b4473a; --neutral: #a3adb1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  main { max-width: 1120px; margin: 0 auto; padding: 44px 32px 80px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { font-family: var(--serif); font-size: 36px; line-height: 1.1; font-weight: 500; margin: 0; letter-spacing: -.01em; }
+  .meta { display: flex; align-items: center; gap: 14px; color: var(--ink-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neutral); display: inline-block; margin-right: 6px; }
+  .dot.running { background: var(--agentic); } .dot.scoring_dtest { background: #4b4fa6; }
+  .dot.finished { background: var(--ink); } .dot.stopped { background: var(--bad); }
+  button { font: 500 12.5px var(--sans); color: var(--ink-2); background: none; border: 1px solid var(--rule); border-radius: 6px; padding: 4px 11px; cursor: pointer; }
+  button:hover { color: var(--ink); border-color: var(--ink-3); }
+  .err { color: var(--bad); font-size: 13px; margin: 0 0 12px; display: none; }
+  h3 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+  figure { margin: 40px 0 0; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 16px 9px 0; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  thead th { color: var(--ink-2); font-weight: 500; border-bottom: 1px solid var(--rule); white-space: normal; vertical-align: bottom; }
+  th:first-child, td:first-child { text-align: left; }
+  tbody th { text-align: left; font-weight: 500; }
+  tr.agentic th { color: var(--agentic); } tr.original th { color: var(--original); }
+  .sub { display: block; font-size: 12.5px; color: var(--ink-3); font-weight: 400; }
+  .muted { color: var(--ink-3); }
+  .good { color: var(--agentic); } .bad { color: var(--bad); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); margin: 0 0 8px; }
+  .legend i { display: inline-block; width: 14px; height: 2px; border-radius: 1px; margin-right: 6px; vertical-align: 3px; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart h4 { font-size: 13.5px; font-weight: 500; color: var(--ink-2); margin: 0 0 4px; }
+  svg text { font-family: var(--sans); fill: var(--ink-2); font-size: 12px; }
+  svg .grid line { stroke: var(--grid); }
+  svg .lbl { font-size: 12px; font-weight: 600; }
+  svg .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+  .tip { position: absolute; pointer-events: none; z-index: 5; opacity: 0; transition: opacity .08s; background: var(--bg); color: var(--ink);
+         border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; font-size: 12.5px; line-height: 1.5; white-space: nowrap;
+         box-shadow: 0 4px 14px rgba(0,0,0,.08); font-variant-numeric: tabular-nums; }
+  .tip .t { color: var(--ink-2); }
+  details { margin-top: 40px; }
+  summary { cursor: pointer; font-size: 16px; font-weight: 600; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "Show"; margin-left: 10px; font: 500 12.5px var(--sans); color: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 9px; }
+  details[open] summary::after { content: "Hide"; }
+  details table { margin-top: 10px; font-size: 13px; }
+  details td.reason { white-space: normal; text-align: left; color: var(--ink-2); max-width: 420px; }
+  details td.comp { white-space: normal; text-align: left; max-width: 240px; }
+  pre { font: 12px/1.5 ui-monospace, Menlo, monospace; color: var(--ink-2); background: #eef1f0; border-radius: 6px; padding: 10px 12px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="pageTitle">GEPAgent</h1>
+    <div class="meta">
+      <span><span id="dot" class="dot"></span><span id="statusTxt">loading</span></span>
+      <span id="clock"></span>
+      <button id="refreshBtn" type="button">Refresh</button>
+    </div>
+  </header>
+  <p id="err" class="err"></p>
+
+  <table>
+    <thead><tr>
+      <th></th><th>Status</th><th>Rollouts</th><th>Stall</th><th>Best D_pareto</th><th>Gain vs c0</th>
+      <th>Spend</th><th>Reflection</th><th>Mutations (Acc)</th><th>ETA (ICT)</th>
+    </tr></thead>
+    <tbody id="kpiBody"></tbody>
+  </table>
+
+  <figure>
+    <h3>Spend vs rollouts</h3>
+    <div class="legend" id="legSpend"></div>
+    <div class="row">
+      <div class="chart" id="chRef"><h4>Reflection</h4></div>
+      <div class="chart" id="chTot"><h4>Total</h4></div>
+    </div>
+  </figure>
+
+  <figure>
+    <h3>Best D_pareto vs rollouts</h3>
+    <div class="legend" id="legPareto"></div>
+    <div class="chart" id="chPareto"></div>
+  </figure>
+
+  <div class="row">
+    <figure>
+      <h3>Reflection per mutation</h3>
+      <table>
+        <thead><tr><th></th><th>Mutations</th><th>Accept rate</th><th>Mean $</th><th>Turns</th><th>Tool calls</th><th>Hit a limit</th><th>Memory edited</th></tr></thead>
+        <tbody id="reflBody"></tbody>
+      </table>
+    </figure>
+    <figure>
+      <h3>Mutations by module</h3>
+      <table>
+        <thead id="modHead"></thead>
+        <tbody id="modBody"></tbody>
+      </table>
+    </figure>
+  </div>
+
+  <figure>
+    <h3>D_test</h3>
+    <table>
+      <thead><tr><th></th><th>Pick</th><th>Mean</th><th>Gain vs c0 (95% CI)</th></tr></thead>
+      <tbody id="testBody"></tbody>
+    </table>
+  </figure>
+
+  <div id="mutSections"></div>
+
+  <details>
+    <summary>Logs</summary>
+    <div id="logs"></div>
+  </details>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const money = (v, d = 2) => "$" + Number(v || 0).toFixed(d);
+const f3 = (v) => (v === null || v === undefined ? "--" : Number(v).toFixed(3));
+const sgn = (v, d = 3) => (v > 0 ? "+" : "") + Number(v).toFixed(d);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const NONE = '<span class="muted">--</span>';
+const STYLE = {
+  "agentic-multi-v2": { label: "Multi v2 (live)", color: "#00876f", width: 2.8 },
+  "agentic-multi": { label: "Multi v1", color: "#4b4fa6", width: 2.0 },
+  agentic: { label: "Agentic (RR)", color: "#2b6cb0", width: 2.0 },
+  original: { label: "Original GEPA", color: "#a8711c", width: 1.9 },
+};
+const STATUS = { running: "Running", scoring_dtest: "Scoring D_test", finished: "Finished", stopped: "Stopped" };
+let SERIES = [];
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if ((k === "fill" || k === "stroke") && String(v).startsWith("var(")) e.style.setProperty(k, v);
+    else e.setAttribute(k, v);
+  }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; }
+function scale(d0, d1, r0, r1) { const f = (v) => r0 + ((v - d0) / (d1 - d0)) * (r1 - r0); f.inv = (p) => d0 + ((p - r0) / (r1 - r0)) * (d1 - d0); return f; }
+function frame(host, W, H) {
+  host.querySelectorAll("svg, .tip").forEach((n) => n.remove());
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host);
+  const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
+  return { host, svg, tip };
+}
+function showTip(f, html, px, py) {
+  f.tip.innerHTML = html; f.tip.style.opacity = 1;
+  const hw = f.host.clientWidth, tw = f.tip.offsetWidth;
+  let left = px + 14; if (left + tw > hw) left = px - tw - 14;
+  f.tip.style.left = Math.max(0, left) + "px"; f.tip.style.top = Math.max(0, py - 10) + "px";
+}
+function svgPoint(f, evt) {
+  const r = f.svg.getBoundingClientRect(), vb = f.svg.viewBox.baseVal;
+  return { x: ((evt.clientX - r.left) * vb.width) / r.width, px: evt.clientX - r.left, py: evt.clientY - r.top };
+}
+function yGrid(svg, y, ticks, x0, x1, fmt) {
+  const g = el("g", { class: "grid" }, svg);
+  for (const t of ticks) { el("line", { x1: x0, x2: x1, y1: y(t), y2: y(t) }, g); text(svg, x0 - 8, y(t) + 4, fmt(t), { "text-anchor": "end" }); }
+}
+function xTicks(svg, x, maxX, yb) {
+  for (let t = 0; t <= maxX; t += 1000) text(svg, x(t), yb + 20, t.toLocaleString(), { "text-anchor": "middle" });
+}
+function niceStep(span, n) { const raw = span / n, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+function lastAt(pts, r) { let c = null; for (const p of pts) { if (p.r <= r) c = p; else break; } return c; }
+function legend(id, extra = "") {
+  $(id).innerHTML = SERIES.map((s) => `<span><i style="background:${s.color}"></i>${s.label}</span>`).join("") + extra;
+}
+function budgetOf(d) { return Math.max(...SERIES.map((s) => d.runs[s.key].budget || 0), 1000); }
+
+function drawSpend(hostId, field, d) {
+  const W = 520, H = 280, m = { l: 46, r: 64, t: 10, b: 34 };
+  const f = frame($(hostId), W, H);
+  const curves = SERIES.map((s) => ({ ...s, pts: d.runs[s.key].spend_curve || [] }));
+  const maxX = Math.max(budgetOf(d), ...curves.map((c) => (c.pts.length ? c.pts[c.pts.length - 1].r : 0)));
+  const maxY = Math.max(0.5, ...curves.flatMap((c) => c.pts.map((p) => p[field])));
+  const step = niceStep(maxY, 4), top = Math.ceil(maxY / step) * step;
+  const x = scale(0, maxX, m.l, W - m.r), y = scale(0, top, H - m.b, m.t);
+  const ticks = []; for (let v = 0; v <= top + 1e-9; v += step) ticks.push(v);
+  yGrid(f.svg, y, ticks, m.l, W - m.r, (v) => "$" + v.toFixed(step < 1 ? 1 : 0));
+  xTicks(f.svg, x, maxX, H - m.b);
+  for (const c of [...curves].reverse()) {
+    if (!c.pts.length) continue;
+    el("path", { d: c.pts.map((p, i) => `${i ? "L" : "M"}${x(p.r)},${y(p[field])}`).join(""), fill: "none", stroke: c.color, "stroke-width": c.width, "stroke-linejoin": "round" }, f.svg);
+    const e = c.pts[c.pts.length - 1];
+    text(f.svg, x(e.r) + 6, y(e[field]) + 4, money(e[field]), { class: "lbl halo", style: `fill:${c.color}` });
+  }
+  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--ink-3)", "stroke-dasharray": "3 3", opacity: 0 }, f.svg);
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, f.svg);
+  hit.addEventListener("pointermove", (e) => {
+    const pt = svgPoint(f, e), r = Math.max(0, Math.min(maxX, Math.round(x.inv(pt.x))));
+    cross.setAttribute("x1", x(r)); cross.setAttribute("x2", x(r)); cross.setAttribute("opacity", 1);
+    const rows = curves.map((c) => {
+      const last = c.pts.length ? c.pts[c.pts.length - 1] : null;
+      const p = lastAt(c.pts, r);
+      const v = !p ? "--" : last && r > last.r ? `${money(last[field])} <span class="t">(so far)</span>` : `<b>${money(p[field])}</b>`;
+      return `<span style="color:${c.color}">●</span> ${c.label}: ${v}`;
+    });
+    showTip(f, `<span class="t">rollout</span> <b>${r.toLocaleString()}</b><br>${rows.join("<br>")}`, pt.px, pt.py);
+  });
+  hit.addEventListener("pointerleave", () => { f.tip.style.opacity = 0; cross.setAttribute("opacity", 0); });
+}
+
+function drawPareto(d) {
+  const W = 1056, H = 330, m = { l: 50, r: 170, t: 14, b: 34 };
+  const f = frame($("chPareto"), W, H);
+  const budget = budgetOf(d);
+  const curves = SERIES.map((s) => ({ ...s, pts: d.runs[s.key].pareto_curve || [], end: d.runs[s.key].rollouts }));
+  const maxX = Math.max(budget, ...curves.map((c) => c.end));
+  const vals = curves.flatMap((c) => c.pts.map((p) => p.best));
+  if (!vals.length) return;
+  const lo = Math.floor((Math.min(...vals) - 0.01) * 50) / 50, hi = Math.ceil((Math.max(...vals) + 0.01) * 50) / 50;
+  const x = scale(0, maxX, m.l, W - m.r), y = scale(lo, hi, H - m.b, m.t);
+  const span = hi - lo, tstep = span > 0.2 ? 0.05 : 0.02;
+  const ticks = []; for (let v = lo; v <= hi + 1e-9; v += tstep) ticks.push(Math.round(v * 100) / 100);
+  yGrid(f.svg, y, ticks, m.l, W - m.r, (v) => v.toFixed(2));
+  xTicks(f.svg, x, maxX, H - m.b);
+  el("line", { x1: x(budget), x2: x(budget), y1: m.t, y2: H - m.b, stroke: "var(--ink-3)", "stroke-dasharray": "2 4" }, f.svg);
+  text(f.svg, x(budget) - 6, m.t + 12, "budget", { "text-anchor": "end", class: "halo" });
+  const seeds = curves.filter((c) => c.pts.length).map((c) => c.pts[0].best);
+  if (seeds.length) {
+    const sMin = Math.min(...seeds), sMax = Math.max(...seeds), sMid = (sMin + sMax) / 2;
+    el("line", { x1: m.l, x2: W - m.r, y1: y(sMid), y2: y(sMid), stroke: "var(--seed)", "stroke-dasharray": "3 5", opacity: 0.7 }, f.svg);
+    const sLbl = sMax - sMin < 0.0005 ? `seed c0 ${sMid.toFixed(3)}` : `seed c0 ${sMin.toFixed(3)}–${sMax.toFixed(3)}`;
+    text(f.svg, W - m.r - 6, y(sMid) - 6, sLbl, { "text-anchor": "end", class: "halo", style: "fill:var(--seed)" });
+  }
+  for (const c of [...curves].reverse()) {
+    if (!c.pts.length) continue;
+    let dPath = `M${x(c.pts[0].r)},${y(c.pts[0].best)}`;
+    for (let i = 1; i < c.pts.length; i++) dPath += `H${x(c.pts[i].r)}V${y(c.pts[i].best)}`;
+    dPath += `H${x(Math.max(c.end, c.pts[c.pts.length - 1].r))}`;
+    el("path", { d: dPath, fill: "none", stroke: c.color, "stroke-width": c.width, "stroke-linejoin": "round" }, f.svg);
+    let prev = -1;
+    for (const p of c.pts) {
+      if (p.best > prev + 1e-9) {
+        el("circle", { cx: x(p.r), cy: y(p.best), r: 4, fill: c.color, stroke: "var(--bg)", "stroke-width": 1.5 }, f.svg);
+        prev = p.best;
+      }
+    }
+  }
+  const labs = curves.filter((c) => c.pts.length).map((c) => {
+    const e = c.pts[c.pts.length - 1];
+    return { c, yy: y(e.best) + 4, s: `${c.label} ${e.best.toFixed(3)}` };
+  }).sort((a, b) => a.yy - b.yy);
+  for (let i = 1; i < labs.length; i++) if (labs[i].yy - labs[i - 1].yy < 15) labs[i].yy = labs[i - 1].yy + 15;
+  for (const L of labs) text(f.svg, x(maxX) + 10, L.yy, L.s, { class: "lbl halo", style: `fill:${L.c.color}` });
+
+  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--ink-3)", "stroke-dasharray": "3 3", opacity: 0 }, f.svg);
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, f.svg);
+  hit.addEventListener("pointermove", (e) => {
+    const pt = svgPoint(f, e), rr = Math.max(0, Math.min(maxX, Math.round(x.inv(pt.x))));
+    cross.setAttribute("x1", x(rr)); cross.setAttribute("x2", x(rr)); cross.setAttribute("opacity", 1);
+    const rows = curves.map((c) => {
+      let best = null;
+      for (const p of c.pts) if (p.r <= rr && (!best || p.best > best.best + 1e-9)) best = p;
+      const v = best ? `<b>${best.best.toFixed(3)}</b> (${best.id})${rr > c.end ? ' <span class="t">so far</span>' : ""}` : "--";
+      return `<span style="color:${c.color}">●</span> ${c.label}: ${v}`;
+    });
+    showTip(f, `<span class="t">rollout</span> <b>${rr.toLocaleString()}</b><br>${rows.join("<br>")}`, pt.px, pt.py);
+  });
+  hit.addEventListener("pointerleave", () => { f.tip.style.opacity = 0; cross.setAttribute("opacity", 0); });
+}
+
+function kpiRow(s, r) {
+  if (!r.exists) return `<tr class="${s.key}"><th>${s.label}</th><td colspan="9" class="muted">no run folder</td></tr>`;
+  const a = r.active;
+  let phase = "";
+  if (r.status === "running" && a) {
+    phase = r.refl.agent
+      ? `${a.id} ${a.phase}, ${a.turns} of ${r.refl.cap_turns} turns, ${a.tool_calls} of ${r.refl.cap_calls} calls`
+      : `${a.id} ${a.phase}`;
+  }
+  const gain = r.best_pareto !== null && r.c0_pareto !== null ? r.best_pareto - r.c0_pareto : null;
+  const eta = r.status === "finished" ? (r.elapsed_min ? `done in ${Math.round(r.elapsed_min)} min` : NONE)
+    : r.eta ? `${r.eta.early}–${r.eta.late}<span class="sub">${r.eta.rate} rollouts/min</span>` : NONE;
+  const spendCap = r.usd_cap > 0 ? ` <span class="muted">/ ${money(r.usd_cap, 0)}</span>` : "";
+  return `<tr class="${s.key}">
+    <th style="color:${s.color}">${s.label}</th>
+    <td><span class="dot ${r.status}"></span>${STATUS[r.status]}${phase ? `<span class="sub">${esc(phase)}</span>` : ""}</td>
+    <td>${r.rollouts.toLocaleString()} / ${r.budget.toLocaleString()}</td>
+    <td>${r.stall} / ${r.stall_limit}</td>
+    <td>${f3(r.best_pareto)} <span class="muted">${esc(r.best_id || "")}</span></td>
+    <td class="${gain > 0 ? "good" : ""}">${gain === null ? NONE : sgn(gain)}</td>
+    <td>${money(r.spend_tot)}${spendCap}</td>
+    <td>${money(r.spend_ref)}</td>
+    <td>${r.mutations_done} (${r.accepted})</td>
+    <td>${eta}</td>
+  </tr>`;
+}
+
+function reflRow(s, r) {
+  const st = r.refl;
+  if (!st || !st.n) return `<tr class="${s.key}"><th>${s.label}</th><td colspan="7" class="muted">no mutations yet</td></tr>`;
+  const turns = st.agent ? `${st.turns_mean.toFixed(1)} / ${st.cap_turns}` : `1 / ${NONE}`;
+  const calls = st.agent ? `${st.calls_mean.toFixed(1)} / ${st.cap_calls}` : `0 / ${NONE}`;
+  const cap = st.agent ? `${st.cap_hits} of ${st.n}` : NONE;
+  const mem = st.agent ? `${st.memory_edits} of ${st.n}` : NONE;
+  return `<tr class="${s.key}"><th style="color:${s.color}">${s.label}</th><td>${st.n}</td><td>${Math.round(st.accept_rate * 100)}%</td><td>${money(st.usd_mean, 3)}</td><td>${turns}</td><td>${calls}</td><td>${cap}</td><td>${mem}</td></tr>`;
+}
+
+function modules(d) {
+  $("modHead").innerHTML = `<tr><th>Module</th>${SERIES.map((s) => `<th style="color:${s.color}">${s.label}<span class="sub">acc / tried, mean d̄</span></th>`).join("")}</tr>`;
+  $("modBody").innerHTML = d.modules.map((mod) => `<tr><td>${mod}</td>${SERIES.map((s) => {
+    const x = d.runs[s.key].modules[mod];
+    if (!x || !x.n) return `<td>${NONE}</td>`;
+    return `<td>${x.accepted} / ${x.n} <span class="muted">${x.delta_mean === null ? "" : sgn(x.delta_mean)}</span></td>`;
+  }).join("")}</tr>`).join("");
+}
+
+function testRows(d) {
+  const T = d.test || {};
+  const rows = [{ key: "c0", label: "Seed", cls: "", color: "", pick: "c0" }, ...SERIES.map((s) => {
+    const fin = d.runs[s.key].final;
+    return { key: s.key, label: s.label, cls: s.key, color: s.color, pick: fin ? fin.picked : d.runs[s.key].best_id };
+  })];
+  const anyRunning = SERIES.some((s) => d.runs[s.key].status === "running");
+  return rows.map((r) => {
+    const t = T[r.key];
+    if (!t) return `<tr class="${r.cls}"><th>${r.label}</th><td>${esc(r.pick || "--")}</td><td colspan="3" class="muted">${anyRunning ? "after search" : "not scored yet"}</td></tr>`;
+    const gain = t.gain === undefined ? NONE
+      : `<span class="${t.gain > 0 ? "good" : t.gain < 0 ? "bad" : ""}">${sgn(t.gain)}</span> <span class="muted">[${sgn(t.gain_95[0])}, ${sgn(t.gain_95[1])}]</span>`;
+    return `<tr class="${r.cls}"><th${r.color ? ` style="color:${r.color}"` : ""}>${r.label}</th><td>${esc(r.pick)}</td><td>${f3(t.mean)}</td><td>${gain}</td></tr>`;
+  }).join("") + (d.test_spend ? `<tr><td colspan="5" class="muted">D_test spend ${money(d.test_spend)}</td></tr>` : "");
+}
+
+function mutSection(s, r, open) {
+  const muts = r.mutations || [];
+  const rows = [...muts].reverse().map((mm) => `
+    <tr>
+      <td>${esc(mm.id)}</td><td>${esc(mm.parent_id)}</td><td class="comp">${esc(mm.component)}</td>
+      <td class="${mm.accepted ? "good" : ""}">${mm.delta === null ? "--" : sgn(mm.delta)} <span class="muted">/ ${mm.needed === null ? "--" : mm.needed.toFixed(3)}</span></td>
+      <td class="${mm.accepted ? "good" : "muted"}">${esc(mm.outcome)}</td>
+      <td>${mm.cand_pareto === null ? NONE : f3(mm.cand_pareto)}</td>
+      <td>${mm.turns ?? "-"} / ${mm.tool_calls ?? "-"}</td>
+      <td>${money(mm.usd, 3)}</td>
+      <td>${mm.at.toLocaleString()}</td>
+      <td class="reason">${esc(mm.reason)}</td>
+    </tr>`).join("");
+  return `<details ${open ? "open" : ""} data-key="${s.key}">
+    <summary style="color:${s.color}">${s.label} mutations (${muts.length})</summary>
+    <table>
+      <thead><tr><th>ID</th><th>Parent</th><th>Module</th><th title="Mean child minus parent score on the acceptance minibatch / smallest mean that would have been accepted">d̄ / needed</th><th>Outcome</th><th>D_pareto</th><th>Turns / Calls</th><th>Reflection $</th><th>At rollout</th><th>Reason</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </details>`;
+}
+
+function render(d) {
+  const title = d.title || "GEPAgent";
+  document.title = title;
+  $("pageTitle").textContent = `${title}: live dashboard`;
+  SERIES = d.names.map((k) => ({ key: k, ...(STYLE[k] || { label: k, color: "var(--ink-2)", width: 2 }) }));
+  const st = SERIES.map((s) => d.runs[s.key].status);
+  const overall = st.includes("running") ? "running" : st.includes("scoring_dtest") ? "scoring_dtest" : st.every((x) => x === "finished") ? "finished" : "stopped";
+  $("dot").className = "dot " + overall;
+  const total = SERIES.reduce((a, s) => a + d.runs[s.key].spend_tot, 0) + (d.test_spend || 0);
+  $("statusTxt").textContent = `${STATUS[overall]} · ${money(total)} spent`;
+  $("clock").textContent = `updated ${d.fetched_at_ict} ICT`;
+
+  $("kpiBody").innerHTML = SERIES.map((s) => kpiRow(s, d.runs[s.key])).join("");
+  legend("legSpend");
+  legend("legPareto");
+  drawSpend("chRef", "ref", d);
+  drawSpend("chTot", "tot", d);
+  drawPareto(d);
+  $("reflBody").innerHTML = SERIES.map((s) => reflRow(s, d.runs[s.key])).join("");
+  modules(d);
+  $("testBody").innerHTML = testRows(d);
+
+  const open = new Set([...document.querySelectorAll("#mutSections details[open]")].map((e) => e.dataset.key));
+  $("mutSections").innerHTML = SERIES.map((s) => mutSection(s, d.runs[s.key], open.has(s.key))).join("");
+  $("logs").innerHTML = SERIES.flatMap((s) => Object.entries(d.runs[s.key].logs || {}).map(([n, t]) => `<h4>${esc(n)}</h4><pre>${esc(t)}</pre>`)).join("") || '<p class="muted">no logs</p>';
+}
+
+async function poll(force = false) {
+  try {
+    const res = await fetch(force ? "/api/status?force=1" : "/api/status");
+    const data = await res.json();
+    if (data.error) {
+      $("err").style.display = "block";
+      $("err").textContent = "Poll error: " + data.error;
+      if (data.last_good) render(data.last_good);
+      return;
+    }
+    $("err").style.display = "none";
+    render(data);
+  } catch (e) {
+    $("err").style.display = "block";
+    $("err").textContent = e.message;
+  }
+}
+$("refreshBtn").addEventListener("click", () => poll(true));
+poll();
+setInterval(() => poll(false), 10000);
+</script>
+</body>
+</html>

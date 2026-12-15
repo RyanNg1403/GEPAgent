@@ -34,10 +34,10 @@ class Session[I: Instance]:
         self.context = context
         self.reflection = context.settings.reflection
         self.profile = context.benchmark.profile()
-        self.draft: str | None = None
+        self.drafts: dict[str, str] = {}
         self.replays = 0
         self.replayed = 0
-        self.ended: tuple[str | None, str, str] | None = None  # prompt, outcome, reason
+        self.ended: tuple[dict[str, str], str, str] | None = None  # edits, outcome, reason
         self.images: list[tuple[str, str]] = []
 
     def opening(self) -> str:
@@ -87,24 +87,61 @@ class Session[I: Instance]:
         return "\n\n".join(self._read(i) for i in ids)
 
     def _t_read_prompt(self, id: str, component: str | None = None) -> str:
-        name = component or self.context.component
+        if component is None and not self.context.is_multi:
+            component = self.context.component
         candidate = self.context.candidates.get(id)
-        if candidate is not None and name in candidate.prompts:
-            return candidate.prompts[name]
+        if component is None:
+            if candidate is not None:
+                return "\n\n".join(
+                    f"[{name}]\n{candidate.prompts[name]}"
+                    for name in self.context.benchmark.components
+                    if name in candidate.prompts
+                )
+            for m in self.context.mutations:
+                if m.id == id:
+                    if m.prompts:
+                        return "\n\n".join(f"[{k}]\n{v}" for k, v in m.prompts.items())
+                    if m.prompt:
+                        return f"[{m.component}]\n{m.prompt}"
+            raise LookupError(f"no prompts recorded for {id}")
+        if candidate is not None and component in candidate.prompts:
+            return candidate.prompts[component]
         for m in self.context.mutations:
-            if m.id == id and m.component == name and m.prompt:
-                return m.prompt
-        raise LookupError(f"no prompt of {id} for {name}")
+            if m.id == id:
+                if component in m.prompts:
+                    return m.prompts[component]
+                if m.component == component and m.prompt:
+                    return m.prompt
+        raise LookupError(f"no prompt of {id} for {component}")
 
-    def _t_edit_prompt(self, text: str) -> dict[str, Any]:
+    def _t_edit_prompt(self, text: str, component: str | None = None) -> dict[str, Any]:
+        if self.context.is_multi:
+            valid = list(self.context.benchmark.components)
+            if not component:
+                raise ValueError(f"component is required; choose one of {valid}")
+            if component not in valid:
+                raise ValueError(f"unknown component {component!r}; valid: {valid}")
+            target = component
+        else:
+            assert self.context.component is not None
+            if component is not None and component != self.context.component:
+                raise ValueError(
+                    f"only {self.context.component!r} can be edited in this round-robin step"
+                )
+            target = self.context.component
         text = text.strip()
         limit = self.reflection.prompt_characters
         if not text:
             raise ValueError("the prompt is empty")
         if len(text) > limit:
             raise ValueError(f"refused: {len(text)} characters, over the limit of {limit}")
-        self.draft = text
-        return {"characters": len(text), "limit": limit}
+        self.drafts[target] = text
+        return {
+            "component": target,
+            "characters": len(text),
+            "limit": limit,
+            "edited_components": sorted(self.drafts),
+        }
 
     async def _t_replay(self, sample_ids: list[str], times: int = 1) -> dict[str, Any]:
         reflection = self.reflection
@@ -119,7 +156,7 @@ class Session[I: Instance]:
         self.replays += 1
         self.replayed += len(instances) * times
         context = self.context
-        prompts = {**context.parent.prompts, context.component: self.draft or context.parent_prompt}
+        prompts = {**context.parent.prompts, **self.drafts}
         out = []
         for t in range(times):
             purpose = f"replay:{context.mutation_id}:{self.replays}:{t}"
@@ -131,7 +168,8 @@ class Session[I: Instance]:
                     )
                 )
         return {
-            "prompt": "draft" if self.draft else "parent",
+            "prompt": "draft" if self.drafts else "parent",
+            "edited_components": sorted(self.drafts),
             "replay_rollouts_left": reflection.replay_rollouts - self.replayed,
             "results": out,
         }
@@ -144,11 +182,19 @@ class Session[I: Instance]:
         return self.context.memory.edit(action, number=number, section=section, text=text)
 
     def _t_submit(self, reason: str) -> dict[str, Any]:
-        if self.draft is None or self.draft == self.context.parent_prompt:
-            self.ended = (None, "no_edits", reason)
+        changed = {
+            k: v for k, v in self.drafts.items() if v != self.context.parent.prompts[k]
+        }
+        if not changed:
+            self.ended = ({}, "no_edits", reason)
             return {"ended": True, "child": False}
-        self.ended = (self.draft, "submitted", reason)
-        return {"ended": True, "child": True, "characters": len(self.draft)}
+        self.ended = (changed, "submitted", reason)
+        return {
+            "ended": True,
+            "child": True,
+            "edited_components": sorted(changed),
+            "characters": {k: len(v) for k, v in changed.items()},
+        }
 
 
 class Notices:
@@ -273,7 +319,7 @@ class AgentReflector[I: Instance]:
             if final:
                 final_turns += 1
                 if final_turns > reflection.final_turns:
-                    return Proposal(None, "refused", "", calls, usd)
+                    return Proposal({}, "refused", "", calls, usd)
                 if notices is None:
                     items.append(
                         {
@@ -344,8 +390,8 @@ class AgentReflector[I: Instance]:
                 context.log({"type": "images", "samples": [s for s, _ in session.images]})
                 session.images = []
             if session.ended is not None:
-                prompt, outcome, reason = session.ended
-                return Proposal(prompt, outcome, reason, calls, usd, items)
+                edits, outcome, reason = session.ended
+                return Proposal(edits, outcome, reason, calls, usd, items)
 
     async def remember(
         self, context: MutationContext[I], proposal: Proposal, verdict: str

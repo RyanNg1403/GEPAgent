@@ -14,7 +14,7 @@ from gepagent.adapters.hover.data import Sample
 from gepagent.adapters.hover.task import MODULES, module_input, normalize_text
 from gepagent.application.ports import LineageTexts, MutationView, Rollout
 from gepagent.application.reflection.tools import function_tool
-from gepagent.domain.settings import Settings
+from gepagent.domain.settings import ComponentSelection, Settings
 
 MODULE_ROLES = {
     "summarize1": "Hop 1: summarises the 7 passages retrieved with the claim itself (summary_1).",
@@ -128,9 +128,22 @@ class HoverProfile:
 
     def instructions(self, settings: Settings) -> str:
         r = settings.reflection
+        multi = settings.component_selection is ComponentSelection.MULTI
         turns = "" if r.max_turns is None else f"{r.max_turns} LLM turns and "
-        return f"""You improve one module prompt in a 3-hop retrieval program on HoVer (multi-hop \
-claim verification over Wikipedia). For each claim the program:
+        head = (
+            "You improve the module prompts in a 3-hop retrieval program on HoVer (multi-hop "
+            "claim verification over Wikipedia). You may edit one or more of the four prompts in "
+            "this step with edit_prompt(component, text). For each claim the program:"
+            if multi
+            else "You improve one module prompt in a 3-hop retrieval program on HoVer (multi-hop "
+            "claim verification over Wikipedia). For each claim the program:"
+        )
+        edit_step = (
+            "edit the module prompt(s) responsible with edit_prompt(component, text)"
+            if multi
+            else "edit the target prompt"
+        )
+        return f"""{head}
 - Hop 1: retrieves 7 passages with BM25 using the claim itself; summarize1 summarises them.
 - Hop 2: create_query_hop2 writes a query from the claim and summary_1; BM25 returns 7 \
 passages; summarize2 summarises them with summary_1 as context.
@@ -153,10 +166,13 @@ keyword-like for BM25, and target what is still missing rather than what was alr
 
 Work like this: read failing minibatch samples in batches (read_samples), diagnose recurring \
 failure patterns (e.g., the summary drops the bridging entity, the query restates the claim, the \
-query targets an article already retrieved, vague or over-long queries), edit the target \
-prompt, replay on failing + passing samples (at most {r.replay_rollouts} replay rollouts total), \
-and submit. Budget: at most {turns}{r.tool_call_budget} tool calls; your final turn only allows \
-submit, so save your draft beforehand. Prompt limit: {r.prompt_characters:,} characters."""
+query targets an article already retrieved, vague or over-long queries), {edit_step}, replay on \
+failing + passing samples (at most {r.replay_rollouts} replay rollouts total), and submit. Keep \
+each edited prompt tight and direct, and instruct summaries to be brief (a few compact lines of \
+exact bridging titles and entities rather than verbose prose) so multi-hop rollouts stay fast and \
+focused. Budget: at most {turns}{r.tool_call_budget} tool calls; your final turn only allows \
+submit, so save your draft beforehand. Prompt limit: {r.prompt_characters:,} characters \
+per prompt."""
 
     def memory_instructions(self, settings: Settings) -> str:
         r = settings.reflection
@@ -175,6 +191,32 @@ and call submit directly."""
 
     def tools(self, settings: Settings) -> list[dict[str, Any]]:
         r = settings.reflection
+        multi = settings.component_selection is ComponentSelection.MULTI
+        edit_prompt = (
+            function_tool(
+                "edit_prompt",
+                "Replaces your draft of the specified module prompt with this full text. Call "
+                "once per module you want to edit in this step. At most "
+                f"{r.prompt_characters:,} characters per prompt.",
+                {
+                    "component": {
+                        "type": "string",
+                        "enum": list(MODULES),
+                        "description": "Which module prompt to edit.",
+                    },
+                    "text": {"type": "string"},
+                },
+                ["component", "text"],
+            )
+            if multi
+            else function_tool(
+                "edit_prompt",
+                "Replaces your draft of the module prompt being changed with this full text. At "
+                f"most {r.prompt_characters:,} characters; returns character count.",
+                {"text": {"type": "string"}},
+                ["text"],
+            )
+        )
         return [
             function_tool(
                 "read_samples",
@@ -194,9 +236,10 @@ and call submit directly."""
             ),
             function_tool(
                 "replay",
-                "Run the 3-hop program with your draft prompt (paired with the parent's other "
-                "three prompts) on chosen minibatch samples and score the retrieval. "
-                f"{r.replay_rollouts} rollouts (samples times runs) per mutation in total.",
+                "Run the 3-hop program with your current draft prompt(s) (falling back to the "
+                "parent's for any unchanged module) on chosen minibatch samples and score the "
+                f"retrieval. {r.replay_rollouts} rollouts (samples times runs) per mutation in "
+                "total.",
                 {
                     "sample_ids": {"type": "array", "items": {"type": "string"}},
                     "times": {
@@ -214,18 +257,12 @@ and call submit directly."""
                     "component": {
                         "type": "string",
                         "enum": list(MODULES),
-                        "description": "Defaults to the module being edited.",
+                        "description": "Omit to read all modules (multi) or the target module.",
                     },
                 },
                 ["id"],
             ),
-            function_tool(
-                "edit_prompt",
-                "Replaces your draft of the module prompt being changed with this full text. At "
-                f"most {r.prompt_characters:,} characters; returns character count.",
-                {"text": {"type": "string"}},
-                ["text"],
-            ),
+            edit_prompt,
         ]
 
     def edit_memory_tool(self, settings: Settings) -> dict[str, Any]:
@@ -256,7 +293,6 @@ and call submit directly."""
         )
 
     def opening(self, context: MutationView[Sample], lineage: str) -> str:
-        component = context.component
         rows = []
         for sample in context.batch:
             rollout = context.parent_rows.get(sample.id)
@@ -270,6 +306,22 @@ and call submit directly."""
             )
         scores = [float(r.score or 0.0) for r in context.parent_rows.values()]
         mean = sum(scores) / len(scores) if scores else 0.0
+        if context.component is None:
+            blocks = "\n\n".join(
+                f"{name} ({len(context.parent.prompts[name])} chars) — {MODULE_ROLES[name]}\n"
+                f'<prompt component="{name}">\n{context.parent.prompts[name]}\n</prompt>'
+                for name in MODULES
+            )
+            return (
+                f"Parent {context.parent.id} — editable modules (you may edit one or more in this "
+                "step with edit_prompt(component, text)):\n\n"
+                f"{blocks}\n\n"
+                f"Minibatch ({context.settings.minibatch} samples, parent mean {mean:.3f}):\n"
+                + "\n".join(rows)
+                + "\n\n"
+                + lineage
+            )
+        component = context.component
         target = context.parent.prompts[component]
         others = "\n\n".join(
             f"{name} ({len(context.parent.prompts[name])} chars):\n"

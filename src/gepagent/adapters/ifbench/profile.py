@@ -13,7 +13,7 @@ from gepagent.adapters.ifbench.data import Sample
 from gepagent.adapters.ifbench.task import SEED_PROMPTS, stage2_input
 from gepagent.application.ports import LineageTexts, MutationView, Rollout
 from gepagent.application.reflection.tools import function_tool
-from gepagent.domain.settings import Settings
+from gepagent.domain.settings import ComponentSelection, Settings
 
 MODULE_ROLES = {
     "generate_response": "Stage 1: drafts the initial response directly from the user query.",
@@ -57,9 +57,23 @@ class IFBenchProfile:
 
     def instructions(self, settings: Settings) -> str:
         r = settings.reflection
+        multi = settings.component_selection is ComponentSelection.MULTI
         turns = "" if r.max_turns is None else f"{r.max_turns} LLM turns and "
-        return f"""You improve one system prompt in a 2-stage instruction-following pipeline on \
-IFBench:
+        head = (
+            "You improve the system prompts in a 2-stage instruction-following pipeline on IFBench "
+            "(you may edit either or both prompts in this step with edit_prompt(component, text)):"
+            if multi
+            else (
+                "You improve one system prompt in a 2-stage instruction-following pipeline on "
+                "IFBench:"
+            )
+        )
+        edit_step = (
+            "edit the prompt(s) responsible with edit_prompt(component, text)"
+            if multi
+            else "edit the target prompt"
+        )
+        return f"""{head}
 - Stage 1 (generate_response): drafts the answer to the user query.
 - Stage 2 (ensure_correct_response): rewrites the draft so the final response strictly satisfies \
 all formatting, lexical, structural, and content constraints in the query.
@@ -79,10 +93,10 @@ transfer to any novel constraint.
 Work like this: read failing minibatch samples in batches (read_samples), diagnose recurring \
 failure patterns (e.g., missed strict formatting, off-by-one counts, preamble/postscript leaks, \
 dropping one constraint while fixing another, Stage 2 over-editing or missing Stage 1 errors), \
-edit the target prompt, replay on failing + passing samples (at most {r.replay_rollouts} replay \
+{edit_step}, replay on failing + passing samples (at most {r.replay_rollouts} replay \
 rollouts total), and submit. Budget: at most {turns}{r.tool_call_budget} tool \
 calls; your final turn only allows submit, so save your draft beforehand. Prompt limit: \
-{r.prompt_characters:,} characters."""
+{r.prompt_characters:,} characters per prompt."""
 
     def memory_instructions(self, settings: Settings) -> str:
         r = settings.reflection
@@ -101,6 +115,32 @@ covered, leave MEMORY.md unchanged and call submit directly."""
 
     def tools(self, settings: Settings) -> list[dict[str, Any]]:
         r = settings.reflection
+        multi = settings.component_selection is ComponentSelection.MULTI
+        edit_prompt = (
+            function_tool(
+                "edit_prompt",
+                "Replaces your draft of the specified module prompt with this full text. Call "
+                "once per module you want to edit in this step. At most "
+                f"{r.prompt_characters:,} characters per prompt.",
+                {
+                    "component": {
+                        "type": "string",
+                        "enum": list(SEED_PROMPTS),
+                        "description": "Which module prompt to edit.",
+                    },
+                    "text": {"type": "string"},
+                },
+                ["component", "text"],
+            )
+            if multi
+            else function_tool(
+                "edit_prompt",
+                "Replaces your draft of the module prompt being changed with this full text. At "
+                f"most {r.prompt_characters:,} characters; returns character count.",
+                {"text": {"type": "string"}},
+                ["text"],
+            )
+        )
         return [
             function_tool(
                 "read_samples",
@@ -119,9 +159,10 @@ covered, leave MEMORY.md unchanged and call submit directly."""
             ),
             function_tool(
                 "replay",
-                "Run the 2-stage pipeline with your draft prompt (paired with the parent's other "
-                "stage prompt) on chosen minibatch samples and verify deterministically. "
-                f"{r.replay_rollouts} rollouts (samples times runs) per mutation in total.",
+                "Run the 2-stage pipeline with your current draft prompt(s) (falling back to the "
+                "parent's for any unchanged stage) on chosen minibatch samples and verify "
+                f"deterministically. {r.replay_rollouts} rollouts (samples times runs) per "
+                "mutation in total.",
                 {
                     "sample_ids": {"type": "array", "items": {"type": "string"}},
                     "times": {
@@ -139,18 +180,12 @@ covered, leave MEMORY.md unchanged and call submit directly."""
                     "component": {
                         "type": "string",
                         "enum": list(SEED_PROMPTS),
-                        "description": "Defaults to the module being edited.",
+                        "description": "Omit to read all modules (multi) or the target module.",
                     },
                 },
                 ["id"],
             ),
-            function_tool(
-                "edit_prompt",
-                "Replaces your draft of the module prompt being changed with this full text. At "
-                f"most {r.prompt_characters:,} characters; returns character count.",
-                {"text": {"type": "string"}},
-                ["text"],
-            ),
+            edit_prompt,
         ]
 
     def edit_memory_tool(self, settings: Settings) -> dict[str, Any]:
@@ -181,8 +216,6 @@ covered, leave MEMORY.md unchanged and call submit directly."""
         )
 
     def opening(self, context: MutationView[Sample], lineage: str) -> str:
-        component = context.component
-        other = _partner(component)
         rows = []
         for sample in context.batch:
             rollout = context.parent_rows.get(sample.id)
@@ -197,6 +230,23 @@ covered, leave MEMORY.md unchanged and call submit directly."""
             )
         scores = [float(r.score or 0.0) for r in context.parent_rows.values()]
         mean = sum(scores) / len(scores) if scores else 0.0
+        if context.component is None:
+            blocks = "\n\n".join(
+                f"{name} ({len(context.parent.prompts[name])} chars) — {MODULE_ROLES[name]}\n"
+                f'<prompt component="{name}">\n{context.parent.prompts[name]}\n</prompt>'
+                for name in context.components
+            )
+            return (
+                f"Parent {context.parent.id} — editable modules (you may edit either or both in "
+                "this step with edit_prompt(component, text)):\n\n"
+                f"{blocks}\n\n"
+                f"Minibatch ({context.settings.minibatch} samples, parent mean {mean:.3f}):\n"
+                + "\n".join(rows)
+                + "\n\n"
+                + lineage
+            )
+        component = context.component
+        other = _partner(component)
         target = context.parent.prompts[component]
         partner = context.parent.prompts[other]
         return (

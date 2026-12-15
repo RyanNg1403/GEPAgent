@@ -3,21 +3,22 @@
  "settings": {
   "variant": "agentic",
   "seed": 20261210,
+  "component_selection": "multi",
   "minibatch": 20,
   "acceptance_minibatch": 40,
   "minibatch_stream": "shared",
+  "distinct_sampling": true,
   "skip_perfect": true,
   "perfect_score": 1.0,
   "acceptance": "t_test",
   "acceptance_alpha": 0.05,
   "acceptance_margin": 0.0,
-  "tie_margin": 0.0,
-  "epsilon": 0.2,
+  "epsilon_dominance": 0.0,
+  "best_mean_probability": 0.2,
   "top_n": 1,
   "rollout_budget": 7000,
   "stall_limit": 10,
   "usd_budget": 50.0,
-  "final_top": 1,
   "max_steps": null,
   "pareto_limit": null,
   "memory": true,
@@ -52,37 +53,31 @@
    "max_output_tokens": 16000
   }
  },
- "rollouts": 3356,
- "mutations": 18,
- "accepted": 3,
+ "rollouts": 2690,
+ "mutations": 15,
+ "accepted": 2,
  "stall": 10,
  "pool": {
   "c0": {
    "pareto_mean": 0.54,
    "pareto_samples": 300
   },
-  "m2": {
-   "pareto_mean": 0.6333333333333333,
+  "m5": {
+   "pareto_mean": 0.79,
    "pareto_samples": 300
   },
-  "m4": {
-   "pareto_mean": 0.66,
-   "pareto_samples": 300
-  },
-  "m8": {
-   "pareto_mean": 0.7,
+  "m9": {
+   "pareto_mean": 0.7066666666666667,
    "pareto_samples": 300
   }
  },
  "final": {
   "stopped_by": "stall",
-  "picked": "m8",
+  "picked": "m5",
   "final": [
    {
-    "candidate_id": "m8",
-    "pareto_mean": 0.7,
-    "pareto_again_mean": null,
-    "both_mean": 0.7
+    "candidate_id": "m5",
+    "pareto_mean": 0.79
    }
   ]
  }

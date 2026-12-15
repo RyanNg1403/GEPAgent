@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 import random
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from typing import Protocol
 
 from gepagent.application.ports import Instance
@@ -118,3 +118,27 @@ class SharedSampler[I: Instance]:
             distinct=self.distinct_sampling,
         )
         return drawn[: self.minibatch], drawn[self.minibatch :]
+
+    def draw_for_edits(
+        self,
+        step: int,
+        edited: Collection[str],
+        exclude_ids: Collection[str],
+        uses: Callable[[I], tuple[str, ...]],
+    ) -> list[I]:
+        """Draw ``acceptance_minibatch`` samples that execute at least one edited prompt,
+        disjoint from ``exclude_ids`` (B_r). When every pool instance touches ``edited``,
+        returns the standard SharedSampler held slice."""
+
+        if self.acceptance_minibatch <= 0 or not edited:
+            return []
+        edited_set = set(edited)
+        eligible = [i for i in self.pool if edited_set.intersection(uses(i))]
+        if len(eligible) == len(self.pool):
+            _, held = self.draw(step, "*", ())
+            return held
+        excluded = set(exclude_ids)
+        order = [i for i in eligible if i.id not in excluded]
+        rng = random.Random(f"{self.seed}-accept-{step}-{'|'.join(sorted(edited_set))}")
+        rng.shuffle(order)
+        return order[: self.acceptance_minibatch]

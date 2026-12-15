@@ -18,7 +18,7 @@ from gepagent.domain.settings import Settings
 class MutationContext[I: Instance]:
     mutation_id: str
     parent: Candidate
-    component: str
+    component: str | None  # None in multi-component mode
     batch: Sequence[I]
     parent_rows: Mapping[str, Rollout]
     settings: Settings
@@ -35,18 +35,31 @@ class MutationContext[I: Instance]:
         self.transcript.write(entry)
 
     @property
+    def is_multi(self) -> bool:
+        return self.component is None
+
+    @property
+    def components(self) -> tuple[str, ...]:
+        return self.benchmark.components if self.component is None else (self.component,)
+
+    @property
     def parent_prompt(self) -> str:
+        assert self.component is not None, "parent_prompt is only defined in single-component mode"
         return self.parent.prompts[self.component]
 
 
 @dataclass(slots=True)
 class Proposal:
-    prompt: str | None  # None: no child
+    edits: dict[str, str]  # empty: no child
     outcome: str  # submitted, no_edits, refused
     reason: str = ""
     tool_calls: int = 0
     usd: Decimal = Decimal(0)
     transcript: list[Any] | None = None  # the agent's items, for the memory turns
+
+    @property
+    def prompt(self) -> str | None:
+        return next(iter(self.edits.values())) if len(self.edits) == 1 else None
 
 
 class Reflector[I: Instance](Protocol):
@@ -62,7 +75,8 @@ class Reflector[I: Instance](Protocol):
 
 
 def lineage[I: Instance](context: MutationContext[I]) -> str:
-    """The parent's ancestors that changed this component, and its last rejected mutations of it."""
+    """The parent's ancestors and its last rejected mutations (filtered by component in round-robin
+    mode, or across all components with component labels in multi-component mode)."""
 
     texts = context.benchmark.profile().lineage_texts()
     reflection = context.settings.reflection
@@ -73,14 +87,23 @@ def lineage[I: Instance](context: MutationContext[I]) -> str:
         chain.append(context.candidates[cid])
         cid = context.candidates[cid].parent_id
     by_id = {m.id: m for m in context.mutations}
-    lines = [texts.ancestors_header]
+    header = (
+        "Ancestors of the parent (oldest first):"
+        if context.is_multi
+        else texts.ancestors_header
+    )
+    lines = [header]
     for candidate in reversed(chain):
-        if candidate.component != context.component:
+        changed = candidate.changed_components
+        if not changed:
+            continue
+        if context.component is not None and context.component not in changed:
             continue
         mutation = by_id.get(candidate.id)
         delta = mutation.delta if mutation else None
         change = "" if delta is None else f", {texts.change_label} {delta:+.3f}"
-        lines.append(f"- {candidate.id}{change}: {candidate.reason[:cut]}")
+        tag = f" [{', '.join(changed)}]" if context.is_multi else ""
+        lines.append(f"- {candidate.id}{tag}{change}: {candidate.reason[:cut]}")
     if len(lines) == 1:
         lines.append(texts.no_ancestors)
     rejected = (
@@ -88,16 +111,22 @@ def lineage[I: Instance](context: MutationContext[I]) -> str:
             m
             for m in context.mutations
             if m.parent_id == context.parent.id
-            and m.component == context.component
+            and (context.is_multi or context.component in m.edited_components)
             and not m.accepted
         ][-reflection.last_rejections :]
         if reflection.last_rejections > 0
         else []
     )
-    lines.append(f"\n{texts.rejected_header}")
+    rej_header = (
+        "Last rejected mutations from the same parent:"
+        if context.is_multi
+        else texts.rejected_header
+    )
+    lines.append(f"\n{rej_header}")
     for m in rejected:
         change = "-" if m.delta is None else f"{m.delta:+.3f}"
-        lines.append(f"- {m.id}, {m.outcome}, {texts.change_label} {change}: {m.reason[:cut]}")
+        tag = f" [{', '.join(m.edited_components) or 'none'}]" if context.is_multi else ""
+        lines.append(f"- {m.id}{tag}, {m.outcome}, {texts.change_label} {change}: {m.reason[:cut]}")
     if not rejected:
         lines.append("- none")
     return "\n".join(lines)

@@ -5,7 +5,7 @@ The defaults are the values our GEPAgent runs use. ``Settings.preset`` gives the
 - ``original``: GEPA as its library ships it. Pareto parent with exact ties, the child kept when
   its minibatch sum is strictly higher than the parent's, one reflection call per mutation, no
   memory, stop on the rollout budget alone, pick the best D_pareto mean.
-- ``agentic``: ours. The epsilon rule, a tool-using reflection agent with ``MEMORY.md``, a
+- ``agentic``: ours. Per-instance ε-dominance, a tool-using reflection agent with ``MEMORY.md``, a
   separate acceptance minibatch judged by a one-sided paired t-test, and an early stop
   when the best D_pareto mean stops rising.
 
@@ -36,6 +36,13 @@ class MinibatchStream(StrEnum):
     PER_COMPONENT = "per_component"
     # All components share one shuffled order of D_feedback, advanced by one slice per step.
     SHARED = "shared"
+
+
+class ComponentSelection(StrEnum):
+    # The reflection agent sees all editable prompts and may edit one or more per step.
+    MULTI = "multi"
+    # The outer loop picks one component per step in per-candidate round-robin order (GEPA).
+    ROUND_ROBIN = "round_robin"
 
 
 class ReflectorKind(StrEnum):
@@ -74,11 +81,12 @@ class ReflectionSettings:
 class Settings:
     variant: Variant = Variant.AGENTIC
     seed: int = 20261210
-    # Minibatches
+    # Minibatches & component selection
+    component_selection: ComponentSelection = ComponentSelection.MULTI
     minibatch: int = 20  # instances the reflector sees
     acceptance_minibatch: int = 20  # second batch for acceptance; 0 = decide on minibatch
-    minibatch_stream: MinibatchStream = MinibatchStream.PER_COMPONENT
-    distinct_sampling: bool = False  # unique instance IDs across both batches of a draw
+    minibatch_stream: MinibatchStream = MinibatchStream.SHARED
+    distinct_sampling: bool = True  # unique instance IDs across both batches of a draw
     skip_perfect: bool = True  # skip a minibatch the parent already aces, as GEPA does
     perfect_score: float = 1.0
     # Acceptance
@@ -86,14 +94,13 @@ class Settings:
     acceptance_alpha: float = 0.05
     acceptance_margin: float = 0.0
     # Parent selection
-    tie_margin: float = 0.0  # scores within this of an instance's best count as best
-    epsilon: float = 0.2  # chance to take a best-mean candidate instead of a Pareto draw
+    epsilon_dominance: float = 0.0  # additive tolerance ε below the instance maximum
+    best_mean_probability: float = 0.2  # probability p of a best-mean draw
     top_n: int = 1
     # Stopping and the pick
     rollout_budget: int = 5_000
     stall_limit: int | None = 10  # None: no early stop
     usd_budget: float | None = None  # API spend cap for the run's ledger
-    final_top: int = 1  # >1: rescore the top candidates on D_pareto and pick on both runs
     max_steps: int | None = None  # smoke runs only
     pareto_limit: int | None = None  # a D_pareto subset, smoke runs only
     # Memory
@@ -114,12 +121,14 @@ class Settings:
         base: dict[str, Any] = {}
         if variant is Variant.ORIGINAL:
             base = {
+                "component_selection": ComponentSelection.ROUND_ROBIN,
+                "minibatch_stream": MinibatchStream.PER_COMPONENT,
+                "distinct_sampling": False,
                 "acceptance_minibatch": 0,
                 "acceptance": Acceptance.STRICT,
-                "tie_margin": 0.0,
-                "epsilon": 0.0,
+                "epsilon_dominance": 0.0,
+                "best_mean_probability": 0.0,
                 "stall_limit": None,
-                "final_top": 1,
                 "memory": False,
                 "reflection": ReflectionSettings(kind=ReflectorKind.ONESHOT),
             }
@@ -153,6 +162,13 @@ class Settings:
 
     @staticmethod
     def from_json(raw: dict[str, Any]) -> Settings:
+        # Archived settings.json files written before multi-component / distinct_sampling existed.
+        if "component_selection" not in raw:
+            raw = {**raw, "component_selection": ComponentSelection.ROUND_ROBIN.value}
+        if "distinct_sampling" not in raw:
+            raw = {**raw, "distinct_sampling": False}
+        if "minibatch_stream" not in raw:
+            raw = {**raw, "minibatch_stream": MinibatchStream.PER_COMPONENT.value}
         reflection = ReflectionSettings(**_known(ReflectionSettings, raw.get("reflection") or {}))
         top = _known(Settings, {k: v for k, v in raw.items() if k not in ("reflection", "task")})
         return Settings(**top, reflection=reflection, task=dict(raw.get("task") or {}))
@@ -168,7 +184,7 @@ def _known(cls: type, raw: dict[str, Any]) -> dict[str, Any]:
 
 
 def _coerce(hint: Any, value: Any) -> Any:
-    for enum in (Variant, Acceptance, MinibatchStream, ReflectorKind):
+    for enum in (Variant, Acceptance, MinibatchStream, ComponentSelection, ReflectorKind):
         if hint is enum:
             return enum(value)
     return value

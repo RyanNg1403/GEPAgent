@@ -21,13 +21,15 @@ class ScriptedReflector[I: Instance]:
         return None
 
     @staticmethod
-    def _edit(context: MutationContext[I]) -> str:
-        text = context.parent_prompt.split(MARK)[0]
+    def _edit(context: MutationContext[I], component: str) -> str:
+        text = context.parent.prompts[component].split(MARK)[0]
         return f"{text}{MARK}{context.mutation_id}]"
 
     async def propose(self, context: MutationContext[I]) -> Proposal:
         if not self.tools:
-            return Proposal(self._edit(context), "submitted", "dry run")
+            assert context.component is not None
+            edits_one = {context.component: self._edit(context, context.component)}
+            return Proposal(edits_one, "submitted", "dry run")
         session = Session(context)
         ids = [i.id for i in context.batch if i.id in context.parent_rows]
         read: tuple[str, dict[str, Any]] = (
@@ -35,9 +37,17 @@ class ScriptedReflector[I: Instance]:
             if context.settings.reflection.max_read_batch == 1
             else ("read_samples", {"sample_ids": ids[:2]})
         )
-        calls = [
+        if context.is_multi:
+            targets = list(context.benchmark.components[:2])
+            edits: list[tuple[str, dict[str, Any]]] = [
+                ("edit_prompt", {"component": c, "text": self._edit(context, c)}) for c in targets
+            ]
+        else:
+            assert context.component is not None
+            edits = [("edit_prompt", {"text": self._edit(context, context.component)})]
+        calls: list[tuple[str, dict[str, Any]]] = [
             read,
-            ("edit_prompt", {"text": self._edit(context)}),
+            *edits,
             ("replay", {"sample_ids": ids[:2], "times": 2}),
             ("replay", {"sample_ids": ids[:20], "times": 1}),  # over the cap: refused
             ("submit", {"reason": "dry run"}),
@@ -48,8 +58,8 @@ class ScriptedReflector[I: Instance]:
             context.log({"type": "tool", "name": name, "output": result[:500]})
             transcript.append({"name": name, "output": result[:200]})
         assert session.ended is not None
-        prompt, outcome, reason = session.ended
-        return Proposal(prompt, outcome, reason, len(calls), Decimal(0), transcript)
+        proposed, outcome, reason = session.ended
+        return Proposal(proposed, outcome, reason, len(calls), Decimal(0), transcript)
 
     async def remember(
         self, context: MutationContext[I], proposal: Proposal, verdict: str

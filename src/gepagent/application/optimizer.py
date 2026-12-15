@@ -22,14 +22,14 @@ from gepagent.application.ports import (
     Rollout,
     RunRepository,
 )
-from gepagent.application.sampling import MinibatchSampler
+from gepagent.application.sampling import MinibatchSampler, SharedSampler
 from gepagent.application.store import BudgetGuard, RolloutStore
 from gepagent.application.verdict import verdict_text
 from gepagent.domain.acceptance import AcceptanceRule
 from gepagent.domain.candidate import SEED_ID, Candidate, Mutation, mean_score
 from gepagent.domain.memory import Memory
 from gepagent.domain.selection import ParentSelector, round_robin_index
-from gepagent.domain.settings import Settings
+from gepagent.domain.settings import ComponentSelection, Settings
 from gepagent.domain.stopping import Progress, StopRule, stall
 
 
@@ -126,9 +126,16 @@ class Optimizer[I: Instance]:
         parent_id, selected_by = self.selector.select(self.pareto_scores(), rng)
         parent = self.candidates[parent_id]
         components = self.benchmark.components
-        component = components[round_robin_index(self.mutations, parent_id, len(components))]
-        batch, held = self.sampler.draw(step, component, self.mutations)
-        mutation = Mutation(mutation_id, parent_id, selected_by, component, [i.id for i in batch])
+        if settings.component_selection is ComponentSelection.MULTI:
+            component: str | None = None
+            batch, held = self.sampler.draw(step, "*", self.mutations)
+            mutation = Mutation(mutation_id, parent_id, selected_by, "*", [i.id for i in batch])
+        else:
+            component = components[round_robin_index(self.mutations, parent_id, len(components))]
+            batch, held = self.sampler.draw(step, component, self.mutations)
+            mutation = Mutation(
+                mutation_id, parent_id, selected_by, component, [i.id for i in batch]
+            )
         mutation.acceptance = [i.id for i in held]
         before = self.store.count
         parent_rows = await self.store.run(f"minibatch:{mutation_id}", batch, parent.prompts)
@@ -170,11 +177,30 @@ class Optimizer[I: Instance]:
         mutation.tool_calls = proposal.tool_calls
         mutation.usd = str(proposal.usd)
         mutation.reason = proposal.reason
-        if proposal.prompt is None or proposal.prompt == parent.prompts[component]:
-            mutation.outcome = proposal.outcome if proposal.prompt is None else "no_change"
+        edits = {
+            name: text
+            for name, text in proposal.edits.items()
+            if name in parent.prompts and text != parent.prompts[name]
+        }
+        if not edits:
+            mutation.outcome = proposal.outcome if not proposal.edits else "no_change"
             return self.record(mutation, before)
-        mutation.prompt = proposal.prompt
-        child_prompts = {**parent.prompts, component: proposal.prompt}
+        mutation.components = list(edits)
+        mutation.prompts = dict(edits)
+        mutation.prompt = next(iter(edits.values())) if len(edits) == 1 else None
+        mutation.component = (
+            next(iter(edits)) if len(edits) == 1 else ",".join(edits)
+        )
+        if (
+            settings.component_selection is ComponentSelection.MULTI
+            and settings.acceptance_minibatch > 0
+            and isinstance(self.sampler, SharedSampler)
+        ):
+            held = self.sampler.draw_for_edits(
+                step, edits, [i.id for i in batch], self.benchmark.prompts_used
+            )
+            mutation.acceptance = [i.id for i in held]
+        child_prompts = {**parent.prompts, **edits}
         if held:
             judged = held
             parent_eval, child_eval = await asyncio.gather(
@@ -212,7 +238,7 @@ class Optimizer[I: Instance]:
             except Exception as failure:  # a failed memory update leaves the last valid file
                 context.log({"type": "memory_error", "error": repr(failure)})
         if mutation.accepted:
-            child = parent.child(mutation_id, component, proposal.prompt, proposal.reason)
+            child = parent.child_many(mutation_id, edits, proposal.reason)
             self.repository.save_candidate(child)
             self.candidates[child.id] = child
             await self.score_pareto(child.id)
@@ -233,32 +259,18 @@ class Optimizer[I: Instance]:
         return mutation
 
     async def finish(self, reason: str) -> dict[str, Any]:
-        """The pick: the best D_pareto mean, or with ``final_top`` > 1, the top candidates scored
-        on D_pareto again and picked on both runs."""
+        """The pick: the candidate with the highest D_pareto mean."""
 
-        top_n = self.settings.final_top
-        first = self.pareto_scores()
-        top = sorted(self.pool(), key=lambda c: (-mean_score(first[c]), c))[:top_n]
-        if top_n > 1:
-            for cid in top:
-                await self.score_pareto(cid, "pareto_again")
-            both = self.pareto_scores(("pareto", "pareto_again"))
-            picked = max(top, key=lambda c: (mean_score(both[c]), c))
-        else:
-            both = first
-            picked = top[0]
-        again = self.pareto_scores(("pareto_again",))
+        scores = self.pareto_scores()
+        picked = sorted(self.pool(), key=lambda c: (-mean_score(scores[c]), c))[0]
         result = {
             "stopped_by": reason,
             "picked": picked,
             "final": [
                 {
-                    "candidate_id": c,
-                    "pareto_mean": mean_score(first[c]),
-                    "pareto_again_mean": mean_score(again[c]) if again.get(c) else None,
-                    "both_mean": mean_score(both[c]),
+                    "candidate_id": picked,
+                    "pareto_mean": mean_score(scores[picked]),
                 }
-                for c in top
             ],
         }
         self.save_state(result)

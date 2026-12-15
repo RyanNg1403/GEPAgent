@@ -1,11 +1,10 @@
-"""Choosing what to mutate: the parent (Pareto front with a tie margin and the epsilon rule) and
-the component (GEPA's round robin).
+"""Parent selection with per-instance additive ε-dominance and GEPA's round robin.
 
-For each instance, every candidate within ``tie_margin`` of the best score on it counts as best.
+Each instance has a front of candidates within ``epsilon_dominance`` of its best score.
 Candidates whose instances are all covered by other remaining candidates are dominated and
 removed, as in GEPA (Agrawal et al., 2025), the weakest by mean first. The parent is drawn in
 proportion to the number of instances each remaining candidate is best on. With probability
-``epsilon`` the parent is instead drawn uniformly from the ``top_n`` candidates with the best
+``best_mean_probability`` draw uniformly from the ``top_n`` candidates with the best
 mean over D_pareto.
 """
 
@@ -20,18 +19,20 @@ from gepagent.domain.candidate import SEED_ID, Mutation, mean_score
 
 type PoolScores = Mapping[str, Mapping[str, float]]  # candidate id -> instance id -> score
 
-_TIE_EPS = 1e-12
+_ROUNDING_TOLERANCE = 1e-12
 
 
-def fronts(scores: PoolScores, margin: float) -> dict[str, set[str]]:
-    """Each instance's best candidates: those within ``margin`` of the top score on it."""
+def fronts(scores: PoolScores, epsilon_dominance: float) -> dict[str, set[str]]:
+    """Return the candidates within ``epsilon_dominance`` of each instance's top score."""
 
     instances = {instance for by_instance in scores.values() for instance in by_instance}
     out: dict[str, set[str]] = {}
     for instance in sorted(instances):
         here = {c: s[instance] for c, s in scores.items() if instance in s}
         top = max(here.values())
-        out[instance] = {c for c, value in here.items() if value >= top - margin - _TIE_EPS}
+        out[instance] = {
+            c for c, value in here.items() if value >= top - epsilon_dominance - _ROUNDING_TOLERANCE
+        }
     return out
 
 
@@ -52,8 +53,8 @@ def non_dominated(scores: PoolScores, by_instance: Mapping[str, set[str]]) -> se
     return remaining
 
 
-def pareto_front(scores: PoolScores, margin: float) -> set[str]:
-    return non_dominated(scores, fronts(scores, margin))
+def pareto_front(scores: PoolScores, epsilon_dominance: float) -> set[str]:
+    return non_dominated(scores, fronts(scores, epsilon_dominance))
 
 
 def best_by_mean(scores: PoolScores, top_n: int) -> list[str]:
@@ -68,17 +69,16 @@ class ParentSelector(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class ParetoSelector:
-    """GEPA's Pareto sampling; ``epsilon`` > 0 adds the best-mean rule. With ``tie_margin`` 0
-    and ``epsilon`` 0 it is GEPA as shipped."""
+    """Use ε-dominance for Pareto draws. The separate best-mean probability is p."""
 
-    tie_margin: float = 0.0
-    epsilon: float = 0.0
+    epsilon_dominance: float = 0.0
+    best_mean_probability: float = 0.0
     top_n: int = 1
 
     def select(self, scores: PoolScores, rng: random.Random) -> tuple[str, str]:
-        if rng.random() < self.epsilon:
+        if rng.random() < self.best_mean_probability:
             return rng.choice(best_by_mean(scores, self.top_n)), "best_mean"
-        by_instance = fronts(scores, self.tie_margin)
+        by_instance = fronts(scores, self.epsilon_dominance)
         remaining = non_dominated(scores, by_instance)
         weights = {
             c: sum(1 for front in by_instance.values() if c in front) for c in sorted(remaining)

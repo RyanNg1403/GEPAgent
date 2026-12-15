@@ -8,5 +8,6 @@
   "create_query_hop3": "Given the fields `claim`, `summary_1`, `summary_2`, produce the fields `query`."
  },
  "component": null,
- "reason": ""
+ "reason": "",
+ "components": []
 }

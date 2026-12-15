@@ -1,39 +1,38 @@
 {
  "stage1": {
-  "calls": 2583,
-  "input_tokens": 954316,
-  "cached_tokens": 85667,
-  "cache_write_tokens": 0,
-  "output_tokens": 3080055,
-  "reasoning_tokens": 2472306,
-  "usd": 1.63
+  "calls": 1891,
+  "input_tokens": 1073322,
+  "cached_tokens": 49076,
+  "cache_write_tokens": 241295,
+  "output_tokens": 2367134,
+  "reasoning_tokens": 1951181,
+  "usd": 1.29
  },
  "stage2": {
-  "calls": 2581,
-  "input_tokens": 1991271,
+  "calls": 1886,
+  "input_tokens": 1709496,
   "cached_tokens": 0,
-  "cache_write_tokens": 0,
-  "output_tokens": 2980139,
-  "reasoning_tokens": 2374617,
-  "usd": 1.69
+  "cache_write_tokens": 780485,
+  "output_tokens": 2026629,
+  "reasoning_tokens": 1613871,
+  "usd": 1.2
  },
  "reflection": {
-  "calls": 141,
-  "input_tokens": 2557312,
-  "cached_tokens": 2191345,
-  "cache_write_tokens": 362040,
-  "output_tokens": 42443,
-  "reasoning_tokens": 13130,
-  "usd": 1.78
+  "calls": 118,
+  "input_tokens": 2014974,
+  "cached_tokens": 1709440,
+  "cache_write_tokens": 302338,
+  "output_tokens": 41188,
+  "reasoning_tokens": 11270,
+  "usd": 1.52
  },
  "all": {
-  "calls": 5305,
-  "input_tokens": 5502899,
-  "cached_tokens": 2277012,
-  "cache_write_tokens": 362040,
-  "output_tokens": 6102637,
-  "reasoning_tokens": 4860053,
-  "usd": 5.09,
-  "final_rescoring_usd": 0
+  "calls": 3895,
+  "input_tokens": 4797792,
+  "cached_tokens": 1758516,
+  "cache_write_tokens": 1324118,
+  "output_tokens": 4434951,
+  "reasoning_tokens": 3576322,
+  "usd": 4.01
  }
 }

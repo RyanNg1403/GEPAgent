@@ -20,6 +20,7 @@ from gepagent.adapters.tutorbench.task import (
 from gepagent.application.ports import Ledger, ModelGateway, Rollout, Task
 from gepagent.domain.settings import (
     Acceptance,
+    ComponentSelection,
     MinibatchStream,
     ReflectionSettings,
     ReflectorKind,
@@ -27,47 +28,50 @@ from gepagent.domain.settings import (
     Variant,
 )
 
-# The reported runs. Both variants: 5,000 rollouts, 12 workers, minibatches of 20 drawn per
-# prompt. Ours: an unseen acceptance minibatch of 20 decided by the paired t-test, Pareto ties
-# within 0.09, the top 3 rescored for the pick, and the first agent (40 tool calls, one sample
-# per read, no turn limit or budget notices).
+# Both variants: 5,000 rollouts, 12 workers, minibatches of 20. Original GEPA uses round-robin
+# component selection with per-component sampling. GEPAgent defaults to multi-component editing
+# per step over a shared distinct minibatch stream, with unified reflection caps (10 turns,
+# 10 tool calls, 5 samples per read, budget notices).
 COMMON: dict[str, Any] = {
     "seed": 20261210,
     "minibatch": 20,
-    "minibatch_stream": MinibatchStream.PER_COMPONENT,
     "rollout_budget": 5_000,
     "workers": 12,
     "usd_budget": None,
 }
 AGENT = ReflectionSettings(
     kind=ReflectorKind.AGENT,
-    tool_call_budget=40,
-    max_turns=None,
-    max_read_batch=1,
-    budget_notices=False,
-    lineage_reason_characters=600,
+    tool_call_budget=10,
+    max_turns=10,
+    max_read_batch=5,
+    budget_notices=True,
+    lineage_reason_characters=500,
 )
 PRESETS: dict[Variant, dict[str, Any]] = {
     Variant.ORIGINAL: dict(
         COMMON,
+        component_selection=ComponentSelection.ROUND_ROBIN,
+        minibatch_stream=MinibatchStream.PER_COMPONENT,
+        distinct_sampling=False,
         acceptance_minibatch=0,
         acceptance=Acceptance.STRICT,
-        tie_margin=0.0,
-        epsilon=0.0,
+        epsilon_dominance=0.0,
+        best_mean_probability=0.0,
         stall_limit=None,
-        final_top=1,
         memory=False,
         reflection=ReflectionSettings(kind=ReflectorKind.ONESHOT),
     ),
     Variant.AGENTIC: dict(
         COMMON,
+        component_selection=ComponentSelection.MULTI,
+        minibatch_stream=MinibatchStream.SHARED,
+        distinct_sampling=True,
         acceptance_minibatch=20,
         acceptance=Acceptance.T_TEST,
         acceptance_alpha=0.05,
-        tie_margin=0.09,
-        epsilon=0.2,
+        epsilon_dominance=0.09,
+        best_mean_probability=0.2,
         stall_limit=10,
-        final_top=3,
         memory=True,
         memory_characters=4_000,
         reflection=AGENT,

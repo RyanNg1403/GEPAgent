@@ -11,8 +11,6 @@
   "acceptance": "strict",
   "acceptance_alpha": 0.05,
   "acceptance_margin": 0.0,
-  "tie_margin": 0.0,
-  "epsilon": 0.0,
   "top_n": 1,
   "rollout_budget": 5000,
   "stall_limit": null,
@@ -53,6 +51,8 @@
    "tutor_max_output_tokens": 16000,
    "judge_max_output_tokens": 32000,
    "judge_attempts": 3
-  }
+  },
+  "epsilon_dominance": 0.0,
+  "best_mean_probability": 0.0
  }
 }

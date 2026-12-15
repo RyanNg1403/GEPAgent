@@ -8,7 +8,7 @@ from gepagent.adapters import benchmark
 from gepagent.adapters.hover.benchmark import Hover
 from gepagent.adapters.ifbench.benchmark import IFBench
 from gepagent.adapters.tutorbench.benchmark import TutorBench
-from gepagent.domain.settings import Acceptance, MinibatchStream, ReflectorKind
+from gepagent.domain.settings import Acceptance, ComponentSelection, MinibatchStream, ReflectorKind
 
 
 def test_registry() -> None:
@@ -23,19 +23,32 @@ def test_tutorbench_presets() -> None:
     original, agentic = TutorBench().preset("original"), TutorBench().preset("agentic")
     for s in (original, agentic):
         assert (s.seed, s.minibatch, s.rollout_budget, s.workers) == (20261210, 20, 5000, 12)
-        assert s.minibatch_stream is MinibatchStream.PER_COMPONENT
         assert s.usd_budget is None
+    assert original.component_selection is ComponentSelection.ROUND_ROBIN
+    assert original.minibatch_stream is MinibatchStream.PER_COMPONENT
+    assert not original.distinct_sampling
     assert original.acceptance is Acceptance.STRICT
     assert original.reflection.kind is ReflectorKind.ONESHOT
+    assert agentic.component_selection is ComponentSelection.MULTI
+    assert agentic.minibatch_stream is MinibatchStream.SHARED
+    assert agentic.distinct_sampling
     assert agentic.acceptance is Acceptance.T_TEST
-    assert (agentic.acceptance_minibatch, agentic.tie_margin, agentic.epsilon) == (20, 0.09, 0.2)
-    assert (agentic.stall_limit, agentic.final_top, agentic.memory) == (10, 3, True)
+    assert (
+        agentic.acceptance_minibatch,
+        agentic.epsilon_dominance,
+        agentic.best_mean_probability,
+    ) == (
+        20,
+        0.09,
+        0.2,
+    )
+    assert (agentic.stall_limit, agentic.memory) == (10, True)
     r = agentic.reflection
     assert (r.tool_call_budget, r.max_turns, r.max_read_batch, r.budget_notices) == (
-        40,
-        None,
-        1,
-        False,
+        10,
+        10,
+        5,
+        True,
     )
 
 
@@ -45,8 +58,19 @@ def test_ifbench_presets() -> None:
         assert (s.seed, s.minibatch, s.rollout_budget, s.workers) == (20261210, 20, 3600, 16)
         assert s.minibatch_stream is MinibatchStream.SHARED
         assert s.usd_budget == 30.0
-    assert (agentic.acceptance_minibatch, agentic.tie_margin, agentic.epsilon) == (40, 0.0, 0.2)
-    assert (agentic.stall_limit, agentic.final_top, agentic.memory) == (10, 1, True)
+    assert original.component_selection is ComponentSelection.ROUND_ROBIN
+    assert agentic.component_selection is ComponentSelection.MULTI
+    assert agentic.distinct_sampling
+    assert (
+        agentic.acceptance_minibatch,
+        agentic.epsilon_dominance,
+        agentic.best_mean_probability,
+    ) == (
+        40,
+        0.0,
+        0.2,
+    )
+    assert (agentic.stall_limit, agentic.memory) == (10, True)
     r = agentic.reflection
     assert (r.tool_call_budget, r.max_turns, r.max_read_batch, r.budget_notices) == (
         10,
@@ -64,10 +88,21 @@ def test_hover_presets() -> None:
         assert s.usd_budget == 50.0
         assert s.task["model"] == "gpt-6-luna"
         assert s.task["effort"] == "medium"
+    assert original.component_selection is ComponentSelection.ROUND_ROBIN
+    assert agentic.component_selection is ComponentSelection.MULTI
+    assert agentic.distinct_sampling
     assert original.acceptance is Acceptance.STRICT
     assert original.reflection.kind is ReflectorKind.ONESHOT
-    assert (agentic.acceptance_minibatch, agentic.tie_margin, agentic.epsilon) == (40, 0.0, 0.2)
-    assert (agentic.stall_limit, agentic.final_top, agentic.memory) == (10, 1, True)
+    assert (
+        agentic.acceptance_minibatch,
+        agentic.epsilon_dominance,
+        agentic.best_mean_probability,
+    ) == (
+        40,
+        0.0,
+        0.2,
+    )
+    assert (agentic.stall_limit, agentic.memory) == (10, True)
     r = agentic.reflection
     assert (r.tool_call_budget, r.max_turns, r.max_read_batch, r.budget_notices) == (
         10,

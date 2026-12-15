@@ -66,6 +66,7 @@ class OneShotReflector[I: Instance]:
         return Decimal(0)
 
     def prompt(self, context: MutationContext[I]) -> tuple[str, list[str]]:
+        assert context.component is not None, "OneShotReflector requires single-component mode"
         profile = context.benchmark.profile()
         images: list[str] = []
         examples = []
@@ -117,9 +118,10 @@ class OneShotReflector[I: Instance]:
             context.log({"type": "response", "attempt": attempt, "output_text": output_text})
             new = gepa_parse(output_text)
             if not new:
-                return Proposal(None, "refused", "empty reflection output", 0, usd)
+                return Proposal({}, "refused", "empty reflection output", 0, usd)
             if len(new) <= limit:
-                return Proposal(new, "submitted", "", 0, usd)
+                assert context.component is not None
+                return Proposal({context.component: new}, "submitted", "", 0, usd)
             items += [item.model_dump(exclude_none=True, mode="json") for item in response.output]
             items.append(
                 {
@@ -129,4 +131,4 @@ class OneShotReflector[I: Instance]:
                     "within ``` blocks.",
                 }
             )
-        return Proposal(None, "refused", "over the character limit", 0, usd)
+        return Proposal({}, "refused", "over the character limit", 0, usd)

@@ -11,8 +11,6 @@
   "acceptance": "strict",
   "acceptance_alpha": 0.05,
   "acceptance_margin": 0.0,
-  "tie_margin": 0.0,
-  "epsilon": 0.0,
   "top_n": 1,
   "rollout_budget": 3600,
   "stall_limit": null,
@@ -50,6 +48,8 @@
    "model": "gpt-6-luna",
    "effort": "medium",
    "max_output_tokens": 16000
-  }
+  },
+  "epsilon_dominance": 0.0,
+  "best_mean_probability": 0.0
  }
 }

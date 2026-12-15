@@ -5,7 +5,7 @@ import pytest
 from gepagent.application.sampling import PerComponentSampler, SharedSampler
 from gepagent.composition import sampler
 from gepagent.domain.candidate import Mutation
-from gepagent.domain.settings import MinibatchStream, Settings
+from gepagent.domain.settings import ComponentSelection, MinibatchStream, Settings
 from tests.toy import Item, Toy
 
 POOL = [Item(f"i{k:02d}", "a" if k < 30 else "b") for k in range(40)]
@@ -59,7 +59,14 @@ def test_a_small_pool_caps_the_draw() -> None:
 def test_distinct_across_passes_and_on_resume(tmp_path: Path, stream: MinibatchStream) -> None:
     bench = Toy(tmp_path)
     pool = [Item(f"i{k:03d}", "a") for k in range(7)]
-    settings = Settings(seed=2, minibatch=3, acceptance_minibatch=2, minibatch_stream=stream)
+    settings = Settings(
+        seed=2,
+        minibatch=3,
+        acceptance_minibatch=2,
+        component_selection=ComponentSelection.ROUND_ROBIN,
+        minibatch_stream=stream,
+        distinct_sampling=False,
+    )
     legacy = sampler(bench, settings, pool)
     batch, held = legacy.draw(1, "a", _done("a", 1))
     # Freeze the original shuffle boundary, including a repeat within or between batches.
@@ -100,3 +107,23 @@ def test_distinct_component_stream_without_acceptance() -> None:
     assert all(item.component == "b" for item in batch)
     assert stream.draw(1, "b", _done("b", 1)) == (batch, held)
     assert stream.draw(0, "missing", []) == ([], [])
+
+
+def test_draw_for_edits_filters_routed_prompts_and_keeps_coupled_stream() -> None:
+    stream = SharedSampler(
+        POOL, seed=2, minibatch=4, acceptance_minibatch=6, distinct_sampling=True
+    )
+    batch, held_all = stream.draw(0, "*", [])
+    batch_ids = [i.id for i in batch]
+
+    # Coupled task: every item uses all prompts -> matches standard SharedSampler held slice
+    coupled = stream.draw_for_edits(0, ["a"], batch_ids, lambda _: ("a", "b"))
+    assert coupled == held_all
+
+    # Routed task: only items using edited prompt 'b' are drawn, disjoint from batch
+    routed_b = stream.draw_for_edits(0, ["b"], batch_ids, uses)
+    assert len(routed_b) == 6
+    assert all(i.component == "b" for i in routed_b)
+    assert {i.id for i in routed_b}.isdisjoint(batch_ids)
+    # Deterministic
+    assert stream.draw_for_edits(0, ["b"], batch_ids, uses) == routed_b

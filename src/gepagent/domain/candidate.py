@@ -24,6 +24,13 @@ class Candidate:
     prompts: dict[str, str]
     component: str | None = None
     reason: str = ""
+    components: tuple[str, ...] = ()
+
+    @property
+    def changed_components(self) -> tuple[str, ...]:
+        if self.components:
+            return self.components
+        return (self.component,) if self.component else ()
 
     def to_json(self) -> dict[str, Any]:
         return asdict(self)
@@ -36,10 +43,25 @@ class Candidate:
             prompts=dict(raw["prompts"]),
             component=raw.get("component"),
             reason=raw.get("reason", ""),
+            components=tuple(raw.get("components") or ()),
         )
 
     def child(self, child_id: str, component: str, prompt: str, reason: str) -> Candidate:
-        return Candidate(child_id, self.id, {**self.prompts, component: prompt}, component, reason)
+        return self.child_many(child_id, {component: prompt}, reason)
+
+    def child_many(
+        self, child_id: str, edits: Mapping[str, str], reason: str
+    ) -> Candidate:
+        changed = tuple(edits)
+        label = changed[0] if len(changed) == 1 else ",".join(changed) if changed else None
+        return Candidate(
+            child_id,
+            self.id,
+            {**self.prompts, **edits},
+            label,
+            reason,
+            changed,
+        )
 
 
 @dataclass(slots=True)
@@ -59,11 +81,19 @@ class Mutation:
     accepted: bool = False
     outcome: str = ""
     prompt: str | None = None
+    prompts: dict[str, str] = field(default_factory=dict)
+    components: list[str] = field(default_factory=list)
     reason: str = ""
     tool_calls: int = 0
     usd: str = "0"
     rollouts: int = 0
     best_pareto_mean: float | None = None
+
+    @property
+    def edited_components(self) -> tuple[str, ...]:
+        if self.components:
+            return tuple(self.components)
+        return (self.component,) if self.component and self.component != "*" else ()
 
     def deciding_scores(self) -> tuple[list[str], dict[str, float], dict[str, float]]:
         """The ids and paired scores the acceptance verdict was taken on."""

@@ -9,6 +9,7 @@ from gepagent.application.evaluation import evaluate
 from gepagent.application.store import RolloutStore
 from gepagent.composition import build_run
 from gepagent.domain.candidate import mean_score
+from gepagent.domain.settings import ComponentSelection
 from gepagent.infrastructure.files import RunFolder
 from tests.toy import Toy, ToyTask
 
@@ -94,3 +95,21 @@ def test_evaluate_reports_the_gain_with_an_interval(tmp_path: Path) -> None:
     again = asyncio.run(evaluate(bench, store, bench.load_split("test"), picks, 7))
     assert again == result  # the kept rollouts are reused, the bootstrap is seeded
     assert mean_score({}) == float("-inf")
+
+
+def test_agentic_defaults_to_multi_component_and_allows_round_robin(tmp_path: Path) -> None:
+    _, multi_dir = run(tmp_path / "multi", "agentic", max_steps=4)
+    multi_muts = jsonl(multi_dir / "mutations.jsonl")
+    assert all(m["components"] == ["a", "b"] for m in multi_muts)
+    assert all(set(m["prompts"]) == {"a", "b"} for m in multi_muts)
+    assert all(set(m["acceptance"]).isdisjoint(m["minibatch"]) for m in multi_muts)
+
+    _, rr_dir = run(
+        tmp_path / "rr",
+        "agentic",
+        max_steps=4,
+        component_selection=ComponentSelection.ROUND_ROBIN,
+    )
+    rr_muts = jsonl(rr_dir / "mutations.jsonl")
+    assert all(len(m["components"]) == 1 for m in rr_muts)
+    assert rr_muts[0]["component"] == "a"

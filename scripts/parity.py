@@ -70,12 +70,15 @@ def legacy_settings(raw: Mapping[str, Any], benchmark: str) -> dict[str, Any]:
         "minibatch": raw["minibatch"],
         "acceptance_minibatch": held,
         "acceptance": Acceptance.T_TEST if margin is None else Acceptance.STRICT,
-        "tie_margin": raw["tie_margin"],
-        "epsilon": raw["epsilon"],
+        "epsilon_dominance": raw["epsilon_dominance"]
+        if "epsilon_dominance" in raw
+        else raw["tie_margin"],
+        "best_mean_probability": raw["best_mean_probability"]
+        if "best_mean_probability" in raw
+        else raw["epsilon"],
         "top_n": raw["top_n"],
         "rollout_budget": raw["rollout_budget"],
         "stall_limit": raw["stall_limit"],
-        "final_top": raw.get("final_top", 1),
         "memory": raw["memory"],
         "max_steps": raw["max_steps"],
         "pareto_limit": raw["pareto_limit"],
@@ -355,7 +358,9 @@ async def replay(name: str, variant: str, saved_run: Path, out: Path) -> list[st
         repository=folder,
         store=store,
         reflector=reflector(settings, gateway),
-        selector=ParetoSelector(settings.tie_margin, settings.epsilon, settings.top_n),
+        selector=ParetoSelector(
+            settings.epsilon_dominance, settings.best_mean_probability, settings.top_n
+        ),
         sampler=sampler(bench, settings, feedback),
         acceptance=acceptance_rule(settings),
         stop=stop_rule(settings),

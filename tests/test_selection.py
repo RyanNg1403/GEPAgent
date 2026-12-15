@@ -17,9 +17,9 @@ SCORES = {
 }
 
 
-def test_fronts_with_and_without_margin() -> None:
+def test_fronts_with_exact_and_additive_epsilon_dominance() -> None:
     assert fronts(SCORES, 0.0)["x"] == {"m1"}
-    assert fronts(SCORES, 0.05)["x"] == {"m1", "m2"}
+    assert fronts(SCORES, epsilon_dominance=0.05)["x"] == {"m1", "m2"}
     assert fronts(SCORES, 0.0)["z"] == {"c0", "m1"}
 
 
@@ -40,7 +40,7 @@ def test_selector_is_seeded_and_labels_the_rule() -> None:
     assert selector.select(SCORES, random.Random(1)) == selector.select(SCORES, random.Random(1))
 
 
-def test_epsilon_one_always_takes_the_best_mean() -> None:
+def test_best_mean_probability_one_always_takes_the_best_mean() -> None:
     selector = ParetoSelector(0.0, 1.0, 1)
     assert selector.select(SCORES, random.Random(3)) == ("m1", "best_mean")  # mean 0.6
 

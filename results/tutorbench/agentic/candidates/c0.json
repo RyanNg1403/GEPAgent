@@ -10,5 +10,6 @@
   "USE_CASE_3/image": "You are an AI tutor helping a student who got stuck partway through a problem. Offer a helpful hint or question to guide them toward the next step, without giving away the full answer. The image has the student partial solution you have to see in order to provide your helpful hints or questions to guide them toward the next step, without giving away the full answer"
  },
  "component": null,
- "reason": ""
+ "reason": "",
+ "components": []
 }

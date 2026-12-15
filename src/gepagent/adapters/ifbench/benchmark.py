@@ -15,6 +15,7 @@ from gepagent.adapters.paths import data_directory
 from gepagent.application.ports import Ledger, ModelGateway, Rollout, Task
 from gepagent.domain.settings import (
     Acceptance,
+    ComponentSelection,
     MinibatchStream,
     ReflectionSettings,
     ReflectorKind,
@@ -22,11 +23,10 @@ from gepagent.domain.settings import (
     Variant,
 )
 
-# The reported runs. Both variants: 3,600 rollouts (the GEPA paper's IFBench budget), a $30 API
-# cap, 16 workers, minibatches of 20 from one shuffled D_feedback order shared by both prompts.
-# Ours: an unseen acceptance minibatch of 40 decided by the paired t-test, exact Pareto ties (the
-# scores are 0, 0.5 or 1), and the agent with 10 tool calls, 10 turns, 5 samples per read and
-# budget notices.
+# Both variants: 3,600 rollouts (the GEPA paper's IFBench budget), a $30 API cap, 16 workers,
+# minibatches of 20 from one shuffled D_feedback order shared by both prompts. Original GEPA uses
+# round-robin component selection; GEPAgent defaults to multi-component editing per step with
+# distinct sampling.
 COMMON: dict[str, Any] = {
     "seed": 20261210,
     "minibatch": 20,
@@ -46,24 +46,26 @@ AGENT = ReflectionSettings(
 PRESETS: dict[Variant, dict[str, Any]] = {
     Variant.ORIGINAL: dict(
         COMMON,
+        component_selection=ComponentSelection.ROUND_ROBIN,
+        distinct_sampling=False,
         acceptance_minibatch=0,
         acceptance=Acceptance.STRICT,
-        tie_margin=0.0,
-        epsilon=0.0,
+        epsilon_dominance=0.0,
+        best_mean_probability=0.0,
         stall_limit=None,
-        final_top=1,
         memory=False,
         reflection=ReflectionSettings(kind=ReflectorKind.ONESHOT),
     ),
     Variant.AGENTIC: dict(
         COMMON,
+        component_selection=ComponentSelection.MULTI,
+        distinct_sampling=True,
         acceptance_minibatch=40,
         acceptance=Acceptance.T_TEST,
         acceptance_alpha=0.05,
-        tie_margin=0.0,
-        epsilon=0.2,
+        epsilon_dominance=0.0,
+        best_mean_probability=0.2,
         stall_limit=10,
-        final_top=1,
         memory=True,
         memory_characters=4_000,
         reflection=AGENT,

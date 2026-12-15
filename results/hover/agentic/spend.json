@@ -1,56 +1,56 @@
 {
  "summarize1": {
-  "calls": 3362,
-  "input_tokens": 3280021,
-  "cached_tokens": 809310,
-  "cache_write_tokens": 791779,
-  "output_tokens": 1560374,
-  "reasoning_tokens": 1292203,
-  "usd": 1.06
+  "calls": 2709,
+  "input_tokens": 2655734,
+  "cached_tokens": 439622,
+  "cache_write_tokens": 857872,
+  "output_tokens": 1584198,
+  "reasoning_tokens": 1271468,
+  "usd": 1.04
  },
  "create_query_hop2": {
-  "calls": 3362,
-  "input_tokens": 1648151,
-  "cached_tokens": 0,
-  "cache_write_tokens": 1029,
-  "output_tokens": 1022707,
-  "reasoning_tokens": 970082,
-  "usd": 0.68
- },
- "summarize2": {
-  "calls": 3353,
-  "input_tokens": 3268973,
-  "cached_tokens": 8066,
-  "cache_write_tokens": 1710299,
-  "output_tokens": 966423,
-  "reasoning_tokens": 750894,
-  "usd": 0.85
- },
- "create_query_hop3": {
-  "calls": 3353,
-  "input_tokens": 891166,
+  "calls": 2709,
+  "input_tokens": 983545,
   "cached_tokens": 0,
   "cache_write_tokens": 0,
-  "output_tokens": 613331,
-  "reasoning_tokens": 534110,
-  "usd": 0.4
+  "output_tokens": 640817,
+  "reasoning_tokens": 591342,
+  "usd": 0.42
+ },
+ "summarize2": {
+  "calls": 2709,
+  "input_tokens": 2699222,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1412988,
+  "output_tokens": 1164926,
+  "reasoning_tokens": 889203,
+  "usd": 0.89
+ },
+ "create_query_hop3": {
+  "calls": 2709,
+  "input_tokens": 1331486,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1025,
+  "output_tokens": 958624,
+  "reasoning_tokens": 903779,
+  "usd": 0.61
  },
  "reflection": {
-  "calls": 183,
-  "input_tokens": 3914620,
-  "cached_tokens": 3360788,
-  "cache_write_tokens": 549781,
-  "output_tokens": 66042,
-  "reasoning_tokens": 16044,
-  "usd": 2.72
+  "calls": 153,
+  "input_tokens": 3435776,
+  "cached_tokens": 2951031,
+  "cache_write_tokens": 480660,
+  "output_tokens": 46389,
+  "reasoning_tokens": 12312,
+  "usd": 2.26
  },
  "all": {
-  "calls": 13613,
-  "input_tokens": 13002931,
-  "cached_tokens": 4178164,
-  "cache_write_tokens": 3052888,
-  "output_tokens": 4228877,
-  "reasoning_tokens": 3563333,
-  "usd": 5.69
+  "calls": 10989,
+  "input_tokens": 11105763,
+  "cached_tokens": 3390653,
+  "cache_write_tokens": 2752545,
+  "output_tokens": 4394954,
+  "reasoning_tokens": 3668104,
+  "usd": 5.22
  }
 }

@@ -1,39 +1,38 @@
 {
  "tutor": {
-  "calls": 2116,
-  "input_tokens": 4325539,
-  "cached_tokens": 231876,
-  "cache_write_tokens": 0,
-  "output_tokens": 2334500,
-  "reasoning_tokens": 1580098,
-  "usd": 1.58
+  "calls": 3024,
+  "input_tokens": 6807741,
+  "cached_tokens": 623551,
+  "cache_write_tokens": 5156148,
+  "output_tokens": 3478975,
+  "reasoning_tokens": 2365670,
+  "usd": 2.49
  },
  "judge": {
-  "calls": 2124,
-  "input_tokens": 5486135,
-  "cached_tokens": 20001,
-  "cache_write_tokens": 0,
-  "output_tokens": 2835478,
-  "reasoning_tokens": 1918660,
-  "usd": 1.96
+  "calls": 3026,
+  "input_tokens": 8419327,
+  "cached_tokens": 4543,
+  "cache_write_tokens": 8210132,
+  "output_tokens": 4162751,
+  "reasoning_tokens": 2801857,
+  "usd": 3.13
  },
  "reflection": {
-  "calls": 225,
-  "input_tokens": 11919639,
-  "cached_tokens": 10682319,
-  "cache_write_tokens": 1232225,
-  "output_tokens": 79225,
-  "reasoning_tokens": 11702,
-  "usd": 6.02
+  "calls": 297,
+  "input_tokens": 13983654,
+  "cached_tokens": 12116344,
+  "cache_write_tokens": 1856547,
+  "output_tokens": 116530,
+  "reasoning_tokens": 18386,
+  "usd": 8.25
  },
  "all": {
-  "calls": 4465,
-  "input_tokens": 21731313,
-  "cached_tokens": 10934196,
-  "cache_write_tokens": 1232225,
-  "output_tokens": 5249203,
-  "reasoning_tokens": 3510460,
-  "usd": 9.56,
-  "final_rescoring_usd": "0.53547513"
+  "calls": 6347,
+  "input_tokens": 29210722,
+  "cached_tokens": 12744438,
+  "cache_write_tokens": 15222827,
+  "output_tokens": 7758256,
+  "reasoning_tokens": 5185913,
+  "usd": 13.87
  }
 }

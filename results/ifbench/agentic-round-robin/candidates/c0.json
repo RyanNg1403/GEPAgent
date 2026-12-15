@@ -1,0 +1,10 @@
+{
+ "id": "c0",
+ "parent_id": null,
+ "prompts": {
+  "generate_response": "Respond to the query",
+  "ensure_correct_response": "Ensure the response is correct and adheres to the given constraints. Your response will be used as the final response."
+ },
+ "component": null,
+ "reason": ""
+}
