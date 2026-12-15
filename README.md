@@ -79,3 +79,12 @@ originate from their work:
 
 > Lakshya A Agrawal et al. *GEPA: Reflective Prompt Evolution Can Outperform Reinforcement
 > Learning.* ICLR 2026. [arXiv:2507.19457](https://arxiv.org/abs/2507.19457)
+
+The benchmark adapters and evaluation metrics build on:
+
+- **TutorBench**: R. S. Srinivasa et al. *TutorBench: A Benchmark To Assess Tutoring Capabilities
+  Of Large Language Models.* 2025. [arXiv:2510.02663](https://arxiv.org/abs/2510.02663)
+- **IFBench**: Valentina Pyatkin et al. *Generalizing Verifiable Instruction Following.* NeurIPS
+  2025 (Datasets and Benchmarks Track). [arXiv:2507.02833](https://arxiv.org/abs/2507.02833)
+- **HoVer**: Yichen Jiang et al. *HoVer: A Dataset for Many-Hop Fact Extraction and Claim
+  Verification.* Findings of EMNLP 2020. [arXiv:2011.03088](https://arxiv.org/abs/2011.03088)
