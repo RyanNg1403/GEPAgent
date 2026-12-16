@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>5.4.5 — GEPAgent Self-Selecting vs Round-Robin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --bg: #f6f7f5; --surface: #ffffff; --ink: #18242b; --ink-2: #42525b; --ink-3: #84939a;
+    --rule: #d6dddf; --grid: #e6ebec;
+    --official: #00876f; --live: #2554ad; --seed: #84939a; --bad: #b4473a; --neutral: #a3adb1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  main { max-width: 1120px; margin: 0 auto; padding: 36px 32px 72px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { font-family: var(--serif); font-size: 30px; line-height: 1.15; font-weight: 500; margin: 0; letter-spacing: -.01em; }
+  .meta { display: flex; align-items: center; gap: 12px; color: var(--ink-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding-bottom: 14px; margin-bottom: 24px; }
+  .tab {
+    display: inline-flex; align-items: center; gap: 9px; padding: 8px 16px; border-radius: 8px;
+    border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2);
+    font: 500 14px var(--sans); cursor: pointer; font-variant-numeric: tabular-nums;
+  }
+  .tab:hover { border-color: var(--ink-3); color: var(--ink); }
+  .tab.active { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .tab .prog { font-size: 12px; opacity: .78; font-weight: 400; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neutral); display: inline-block; flex-shrink: 0; }
+  .dot.running { background: #10b981; } .dot.scoring_dtest { background: #6366f1; }
+  .dot.finished { background: var(--official); } .dot.stopped { background: var(--bad); }
+  .dot.waiting { background: var(--neutral); }
+  button.ctrl { font: 500 12.5px var(--sans); color: var(--ink-2); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  button.ctrl:hover { color: var(--ink); border-color: var(--ink-3); }
+  .err { color: var(--bad); font-size: 13px; margin: 0 0 14px; display: none; }
+  h3 { font-size: 15.5px; font-weight: 600; margin: 0 0 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  th, td { padding: 11px 16px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  thead th { color: var(--ink-2); font-weight: 500; background: #fbfcfb; border-bottom: 1px solid var(--rule); font-size: 13px; }
+  th:first-child, td:first-child { text-align: left; }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+  tbody th { text-align: left; font-weight: 600; }
+  tr.official th { color: var(--official); }
+  tr.live th { color: var(--live); }
+  .sub { display: block; font-size: 12px; color: var(--ink-3); font-weight: 400; }
+  .good { color: var(--official); } .bad { color: var(--bad); } .muted { color: var(--ink-3); }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 20px 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
+  .legend i { display: inline-block; width: 14px; height: 2.5px; border-radius: 1px; margin-right: 6px; vertical-align: 3px; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: var(--sans); fill: var(--ink-2); font-size: 11.5px; }
+  svg .grid line { stroke: var(--grid); }
+  svg .lbl { font-size: 11.5px; font-weight: 600; }
+  svg .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+  .tip { position: absolute; pointer-events: none; z-index: 5; opacity: 0; transition: opacity .08s; background: var(--surface); color: var(--ink);
+         border: 1px solid var(--rule); border-radius: 6px; padding: 7px 10px; font-size: 12px; line-height: 1.5; white-space: nowrap;
+         box-shadow: 0 4px 14px rgba(0,0,0,.08); font-variant-numeric: tabular-nums; }
+  details { margin-top: 24px; }
+  summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink-2); list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "Show"; margin-left: 8px; font: 500 12px var(--sans); color: var(--ink-2); border: 1px solid var(--rule); border-radius: 5px; padding: 2px 8px; background: var(--surface); }
+  details[open] summary::after { content: "Hide"; }
+  pre { font: 12px/1.5 ui-monospace, Menlo, monospace; color: var(--ink-2); background: #eef1f0; border-radius: 6px; padding: 10px 12px; overflow-x: auto; margin-top: 10px; }
+  @media (max-width: 860px) { .charts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>5.4.5 — GEPAgent Self-Selecting vs Round-Robin</h1>
+    <div class="meta">
+      <span id="clock">loading…</span>
+      <button id="refreshBtn" class="ctrl" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+  <p id="err" class="err"></p>
+
+  <table>
+    <thead><tr>
+      <th>Variant</th>
+      <th>Status</th>
+      <th>D_test</th>
+      <th>Best D_pareto</th>
+      <th>Rollouts</th>
+      <th>Search Spend</th>
+      <th>Accepted / Steps</th>
+      <th>Stall</th>
+      <th>ETA (ICT)</th>
+    </tr></thead>
+    <tbody id="kpiBody"></tbody>
+  </table>
+
+  <div class="charts">
+    <section class="card">
+      <h3>Best D_pareto vs Rollouts</h3>
+      <div class="legend" id="legPareto"></div>
+      <div class="chart" id="chPareto"></div>
+    </section>
+    <section class="card">
+      <h3>Total Search Spend vs Rollouts</h3>
+      <div class="legend" id="legSpend"></div>
+      <div class="chart" id="chSpend"></div>
+    </section>
+  </div>
+
+  <details>
+    <summary>Live sandbox log</summary>
+    <pre id="logBox">No log yet.</pre>
+  </details>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const STATUS_LABEL = { running: "Running", scoring_dtest: "Scoring D_test", finished: "Finished", stopped: "Stopped", waiting: "Waiting" };
+const NONE = '<span class="muted">--</span>';
+const money = (v, d = 2) => "$" + Number(v || 0).toFixed(d);
+const f3 = (v) => (v === null || v === undefined ? "--" : Number(v).toFixed(3));
+const sgn = (v, d = 3) => (v > 0 ? "+" : "") + Number(v).toFixed(d);
+const pct = (a, b) => (!b ? "" : `${a >= b ? "+" : ""}${Math.round(((a - b) / b) * 100)}%`);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let DATA = null;
+let ACTIVE = "tutorbench";
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if ((k === "fill" || k === "stroke") && String(v).startsWith("var(")) e.style.setProperty(k, v);
+    else e.setAttribute(k, v);
+  }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; }
+function scale(d0, d1, r0, r1) { const f = (v) => r0 + ((v - d0) / (d1 - d0 || 1)) * (r1 - r0); f.inv = (p) => d0 + ((p - r0) / (r1 - r0 || 1)) * (d1 - d0); return f; }
+function frame(host, W, H) {
+  host.querySelectorAll("svg, .tip").forEach((n) => n.remove());
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host);
+  const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
+  return { host, svg, tip };
+}
+function showTip(f, html, px, py) {
+  f.tip.innerHTML = html; f.tip.style.opacity = 1;
+  const hw = f.host.clientWidth, tw = f.tip.offsetWidth;
+  let left = px + 14; if (left + tw > hw) left = px - tw - 14;
+  f.tip.style.left = Math.max(0, left) + "px"; f.tip.style.top = Math.max(0, py - 10) + "px";
+}
+function svgPoint(f, evt) {
+  const r = f.svg.getBoundingClientRect(), vb = f.svg.viewBox.baseVal;
+  return { x: ((evt.clientX - r.left) * vb.width) / r.width, px: evt.clientX - r.left, py: evt.clientY - r.top };
+}
+function niceStep(span, n) { const raw = span / n || 1, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+function lastAt(pts, r) { let c = null; for (const p of pts) { if (p.r <= r) c = p; else break; } return c; }
+
+function renderTabs() {
+  const order = DATA.order || ["tutorbench", "ifbench", "hover"];
+  $("tabs").innerHTML = order.map((k) => {
+    const b = DATA.benchmarks[k];
+    const st = (b.live && b.live.status) || "waiting";
+    const prog = b.live && b.live.exists
+      ? (st === "finished" ? "done" : `${(b.live.rollouts || 0).toLocaleString()}/${(b.live.budget || b.official.budget).toLocaleString()}`)
+      : "waiting";
+    return `<button class="tab ${k === ACTIVE ? "active" : ""}" data-key="${k}" type="button">
+      <span class="dot ${st}"></span><span>${esc(b.title)}</span><span class="prog">${prog}</span>
+    </button>`;
+  }).join("");
+  $("tabs").querySelectorAll(".tab").forEach((btn) => {
+    btn.addEventListener("click", () => { ACTIVE = btn.dataset.key; render(); });
+  });
+}
+
+function renderTable(b) {
+  const off = b.official;
+  const live = b.live || { status: "waiting", exists: false, rollouts: 0, budget: off.budget, spend_tot: 0, mutations_done: 0, accepted: 0, stall: 0, stall_limit: off.stall_limit };
+
+  // Extract live D_test if present
+  const liveTest = live.dtest && (live.dtest[live.name] || live.dtest.agentic_round_robin || live.dtest.round_robin);
+  const paired = live.dtest && live.dtest.paired && (live.dtest.paired.agentic_minus_round_robin || Object.values(live.dtest.paired)[0]);
+
+  const offDtest = off.dtest && off.dtest.mean != null
+    ? `${f3(off.dtest.mean)}${paired ? `<span class="sub">Δ vs RR ${sgn(paired.delta)} [${sgn(paired.ci95[0])}; ${sgn(paired.ci95[1])}]</span>` : `<span class="sub">vs c0 ${sgn(off.dtest.gain)}</span>`}`
+    : NONE;
+  const liveDtest = liveTest && liveTest.mean != null
+    ? `${f3(liveTest.mean)}<span class="sub">vs c0 ${liveTest.gain != null ? sgn(liveTest.gain) : "--"}</span>`
+    : '<span class="muted">pending</span>';
+
+  const offRollDelta = live.exists && live.rollouts > 0 ? `<span class="sub">${pct(off.rollouts, live.rollouts)} vs RR</span>` : "";
+  const offUsdDelta = live.exists && live.spend_tot > 0 ? `<span class="sub">${pct(off.spend_tot, live.spend_tot)} vs RR</span>` : "";
+
+  const liveStatus = `<span class="dot ${live.status}"></span>${STATUS_LABEL[live.status] || live.status}${live.active ? `<span class="sub">${esc(live.active.id)} · ${esc(live.active.phase)}</span>` : ""}`;
+  const liveEta = live.eta ? `${live.eta.early}–${live.eta.late}` : (live.elapsed_min ? `${live.elapsed_min} min` : NONE);
+
+  const paretoCell = (r) => r.best_pareto == null ? NONE : `${f3(r.best_pareto)}<span class="sub">${r.c0_pareto != null ? sgn(r.best_pareto - r.c0_pareto) + " vs c0" : ""}</span>`;
+
+  $("kpiBody").innerHTML = `
+    <tr class="official">
+      <th>GEPAgent (tự chọn)<span class="sub">official reference</span></th>
+      <td><span class="dot finished"></span>Finished</td>
+      <td>${offDtest}</td>
+      <td>${paretoCell(off)}</td>
+      <td>${off.rollouts.toLocaleString()}${offRollDelta}</td>
+      <td>${money(off.spend_tot)}${offUsdDelta}</td>
+      <td>${off.accepted} / ${off.mutations_done}</td>
+      <td>${off.stall} / ${off.stall_limit}</td>
+      <td>${NONE}</td>
+    </tr>
+    <tr class="live">
+      <th>GEPAgent (round-robin)<span class="sub">${esc(live.name || DATA.live_name)} · distinct=True</span></th>
+      <td>${liveStatus}</td>
+      <td>${liveDtest}</td>
+      <td>${paretoCell(live)}</td>
+      <td>${(live.rollouts || 0).toLocaleString()}<span class="sub">of ${(live.budget || off.budget).toLocaleString()}</span></td>
+      <td>${money(live.spend_tot)}</td>
+      <td>${live.accepted || 0} / ${live.mutations_done || 0}</td>
+      <td>${live.stall || 0} / ${live.stall_limit || off.stall_limit}</td>
+      <td>${liveEta}</td>
+    </tr>`;
+}
+
+function drawPareto(b) {
+  const off = b.official, live = b.live || {};
+  const series = [
+    { label: "GEPAgent (tự chọn)", color: "var(--official)", width: 2.2, pts: off.pareto_curve || [], end: off.rollouts },
+    { label: "Round-robin (live)", color: "var(--live)", width: 2.6, pts: live.pareto_curve || [], end: live.rollouts || 0 },
+  ];
+  $("legPareto").innerHTML = series.map((s) => `<span><i style="background:${s.color}"></i>${s.label}</span>`).join("") +
+    `<span><i style="background:var(--seed)"></i>seed c0</span>`;
+
+  const W = 500, H = 270, m = { l: 44, r: 62, t: 14, b: 30 };
+  const f = frame($("chPareto"), W, H);
+  const maxX = Math.max(off.budget, off.rollouts, live.rollouts || 0, 1000);
+  const vals = series.flatMap((s) => s.pts.map((p) => p.best));
+  if (!vals.length) return;
+  const lo = Math.floor((Math.min(...vals) - 0.01) * 50) / 50;
+  const hi = Math.ceil((Math.max(...vals) + 0.01) * 50) / 50;
+  const x = scale(0, maxX, m.l, W - m.r), y = scale(lo, hi, H - m.b, m.t);
+  const yStep = hi - lo > 0.2 ? 0.05 : 0.02;
+  const g = el("g", { class: "grid" }, f.svg);
+  for (let v = lo; v <= hi + 1e-9; v += yStep) {
+    const rv = Math.round(v * 100) / 100;
+    el("line", { x1: m.l, x2: W - m.r, y1: y(rv), y2: y(rv) }, g);
+    text(f.svg, m.l - 7, y(rv) + 4, rv.toFixed(2), { "text-anchor": "end" });
+  }
+  const xStep = maxX > 4500 ? 1500 : 1000;
+  for (let t = 0; t <= maxX; t += xStep) text(f.svg, x(t), H - m.b + 18, t.toLocaleString(), { "text-anchor": "middle" });
+  if (off.c0_pareto != null) {
+    el("line", { x1: m.l, x2: W - m.r, y1: y(off.c0_pareto), y2: y(off.c0_pareto), stroke: "var(--seed)", "stroke-dasharray": "3 4" }, f.svg);
+  }
+  for (const s of series) {
+    if (!s.pts.length) continue;
+    let d = `M${x(s.pts[0].r)},${y(s.pts[0].best)}`;
+    for (let i = 1; i < s.pts.length; i++) d += `H${x(s.pts[i].r)}V${y(s.pts[i].best)}`;
+    const last = s.pts[s.pts.length - 1];
+    if (s.end > last.r) d += `H${x(s.end)}`;
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": s.width, "stroke-linejoin": "round" }, f.svg);
+    const ex = x(Math.max(s.end, last.r)), ey = y(last.best);
+    el("circle", { cx: ex, cy: ey, r: 3.2, fill: s.color }, f.svg);
+    text(f.svg, ex + 6, ey + 4, f3(last.best), { class: "lbl halo", fill: s.color });
+  }
+  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--ink-3)", "stroke-dasharray": "3 3", opacity: 0 }, f.svg);
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, f.svg);
+  hit.addEventListener("pointermove", (e) => {
+    const pt = svgPoint(f, e), r = Math.max(0, Math.min(maxX, Math.round(x.inv(pt.x))));
+    cross.setAttribute("x1", x(r)); cross.setAttribute("x2", x(r)); cross.setAttribute("opacity", 1);
+    const rows = series.map((s) => {
+      const p = lastAt(s.pts, r);
+      return `<span style="color:${s.color}">●</span> ${s.label}: <b>${p ? f3(p.best) : "--"}</b>`;
+    });
+    showTip(f, `rollout <b>${r.toLocaleString()}</b><br>${rows.join("<br>")}`, pt.px, pt.py);
+  });
+  hit.addEventListener("pointerleave", () => { f.tip.style.opacity = 0; cross.setAttribute("opacity", 0); });
+}
+
+function drawSpend(b) {
+  const off = b.official, live = b.live || {};
+  const series = [
+    { label: "GEPAgent (tự chọn)", color: "var(--official)", width: 2.2, pts: off.spend_curve || [] },
+    { label: "Round-robin (live)", color: "var(--live)", width: 2.6, pts: live.spend_curve || [] },
+  ];
+  $("legSpend").innerHTML = series.map((s) => `<span><i style="background:${s.color}"></i>${s.label}</span>`).join("");
+
+  const W = 500, H = 270, m = { l: 44, r: 62, t: 14, b: 30 };
+  const f = frame($("chSpend"), W, H);
+  const maxX = Math.max(off.budget, off.rollouts, live.rollouts || 0, 1000);
+  const maxY = Math.max(1, off.spend_tot || 0, live.spend_tot || 0, ...series.flatMap((s) => s.pts.map((p) => p.tot)));
+  const step = niceStep(maxY, 4), top = Math.ceil(maxY / step) * step;
+  const x = scale(0, maxX, m.l, W - m.r), y = scale(0, top, H - m.b, m.t);
+  const g = el("g", { class: "grid" }, f.svg);
+  for (let v = 0; v <= top + 1e-9; v += step) {
+    el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, g);
+    text(f.svg, m.l - 7, y(v) + 4, "$" + v.toFixed(step < 1 ? 1 : 0), { "text-anchor": "end" });
+  }
+  const xStep = maxX > 4500 ? 1500 : 1000;
+  for (let t = 0; t <= maxX; t += xStep) text(f.svg, x(t), H - m.b + 18, t.toLocaleString(), { "text-anchor": "middle" });
+  for (const s of series) {
+    if (!s.pts.length) continue;
+    el("path", { d: s.pts.map((p, i) => `${i ? "L" : "M"}${x(p.r)},${y(p.tot)}`).join(""), fill: "none", stroke: s.color, "stroke-width": s.width, "stroke-linejoin": "round" }, f.svg);
+    const e = s.pts[s.pts.length - 1];
+    text(f.svg, x(e.r) + 6, y(e.tot) + 4, money(e.tot), { class: "lbl halo", fill: s.color });
+  }
+  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--ink-3)", "stroke-dasharray": "3 3", opacity: 0 }, f.svg);
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, f.svg);
+  hit.addEventListener("pointermove", (e) => {
+    const pt = svgPoint(f, e), r = Math.max(0, Math.min(maxX, Math.round(x.inv(pt.x))));
+    cross.setAttribute("x1", x(r)); cross.setAttribute("x2", x(r)); cross.setAttribute("opacity", 1);
+    const rows = series.map((s) => {
+      const p = lastAt(s.pts, r);
+      return `<span style="color:${s.color}">●</span> ${s.label}: <b>${p ? money(p.tot) : "--"}</b>`;
+    });
+    showTip(f, `rollout <b>${r.toLocaleString()}</b><br>${rows.join("<br>")}`, pt.px, pt.py);
+  });
+  hit.addEventListener("pointerleave", () => { f.tip.style.opacity = 0; cross.setAttribute("opacity", 0); });
+}
+
+function render() {
+  if (!DATA) return;
+  $("clock").textContent = `Updated ${DATA.fetched_at_ict} ICT`;
+  renderTabs();
+  const b = DATA.benchmarks[ACTIVE];
+  if (!b) return;
+  $("err").style.display = b.error ? "block" : "none";
+  $("err").textContent = b.error ? `Poll error (${b.sandbox}): ${b.error}` : "";
+  renderTable(b);
+  drawPareto(b);
+  drawSpend(b);
+  $("logBox").textContent = (b.live && b.live.log_tail) ? b.live.log_tail : "No live log yet.";
+}
+
+async function poll(force = false) {
+  try {
+    const resp = await fetch("/api/status" + (force ? "?force=1" : ""), { cache: "no-store" });
+    DATA = await resp.json();
+    render();
+  } catch (e) {
+    $("err").style.display = "block";
+    $("err").textContent = String(e);
+  }
+}
+$("refreshBtn").addEventListener("click", () => poll(true));
+poll();
+setInterval(() => poll(false), 15000);
+</script>
+</body>
+</html>
