@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import datetime
+import hashlib
 import json
 import pathlib
 import subprocess
@@ -56,7 +57,7 @@ BENCHMARKS: dict[str, dict[str, Any]] = {
 
 # Small self-contained collector piped to python3 (local or inside sbx cloud sandbox).
 LIVE_COLLECTOR = r"""
-import contextlib, datetime, json, pathlib, statistics, subprocess, sys
+import contextlib, datetime, hashlib, json, pathlib, statistics, subprocess, sys
 
 bench = sys.argv[1]
 runs_dir = pathlib.Path(sys.argv[2])
@@ -166,7 +167,8 @@ for m in mutations:
 running = processes()
 status = status_of(state, running)
 state_rollouts = int(state.get("rollouts") or 0)
-live_rollouts = max(state_rollouts, spend_rollouts)
+# Task-call counts include retries. The saved state is authoritative after search.
+live_rollouts = state_rollouts if state.get("final") else max(state_rollouts, spend_rollouts)
 budget = int(settings.get("rollout_budget") or default_budget)
 usd_cap = float(settings.get("usd_budget") or 0)
 stall = int(state.get("stall") or 0)
@@ -231,6 +233,8 @@ print(json.dumps({
     "elapsed_min": elapsed_min,
     "eta": eta,
     "dtest": dtest,
+    "search_digest": hashlib.sha256((folder / "mutations.jsonl").read_bytes()).hexdigest()
+        if mutations and state.get("final") else None,
     "log_tail": log_tail,
 }))
 """
@@ -239,7 +243,7 @@ print(json.dumps({
 def _read_json(path: pathlib.Path) -> Any:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return None
 
 
@@ -274,9 +278,7 @@ def _archive_spend_curve(bench: str, rollout_kind: str, step: int = 25) -> list[
             if extracted is None:
                 return []
             rows = [
-                json.loads(line)
-                for line in extracted.read().decode().splitlines()
-                if line.strip()
+                json.loads(line) for line in extracted.read().decode().splitlines() if line.strip()
             ]
     except Exception:
         return []
@@ -365,6 +367,26 @@ class MultiBenchPoller:
         self._lock = threading.Lock()
         self._latest: dict[str, Any] | None = None
 
+    def _published_comparison(
+        self, bench: str, live: dict[str, Any] | None
+    ) -> dict[str, Any] | None:
+        """Only show the archived interval for the corresponding finished search and test."""
+        if not live or not live.get("search_digest") or not live.get("dtest"):
+            return None
+        folder = REPO_ROOT / "results" / bench
+        log = folder / "agentic-round-robin" / "mutations.jsonl"
+        if (
+            not log.is_file()
+            or hashlib.sha256(log.read_bytes()).hexdigest() != live["search_digest"]
+        ):
+            return None
+        published = _read_json(folder / "test.json") or {}
+        rr = published.get("agentic_round_robin") or {}
+        current = live["dtest"].get(self.live_name) or {}
+        if not rr or any(current.get(k) != rr[k] for k in ("mean", "scored")):
+            return None
+        return {"rr": rr, "paired": published.get("paired", {}).get("agentic_minus_round_robin")}
+
     def _poll_one(self, bench: str) -> dict[str, Any]:
         cfg = BENCHMARKS[bench]
         if self.local:
@@ -440,6 +462,7 @@ class MultiBenchPoller:
                     "sandbox": "local" if self.local else self.sandboxes[b],
                     "official": self.references[b],
                     "live": live,
+                    "comparison": self._published_comparison(b, live),
                     "error": res["error"],
                 }
             payload = {

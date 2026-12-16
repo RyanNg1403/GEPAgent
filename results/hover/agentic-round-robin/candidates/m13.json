@@ -1,0 +1,15 @@
+{
+ "id": "m13",
+ "parent_id": "c0",
+ "prompts": {
+  "summarize1": "Given the fields `claim`, `passages`, produce the fields `summary`.",
+  "create_query_hop2": "Given the fields `claim`, `summary_1`, produce the fields `query`.",
+  "summarize2": "Given `claim`, `context` (hop 1 summary), and `passages` (hop 2 titles | abstracts), write a brief `summary` for the final Wikipedia search. The goal is to retrieve source pages, not decide whether the claim is true.\n\nTrace the evidence chain across both hops. Give priority to an uncovered named anchor in the claim or the exact person, work, place, or event that fills an indirect description. Read both abstracts and context for bridge names, including ones noted in passing or dismissed because a detail disagreed. Check exact titles before `|`: a mention, list, disambiguation page, or similar title isn't the subject's own article. Don't assume a page was retrieved just because context states its facts. Even a resolved comparison may need a counterpart's page.\n\nIf a detail conflicts with the evidence, keep the specific named counterpart and genuine relationship rather than searching the conflicting wording. If there are several plausible matches, favor the one that connects more of the claim's links; preserve a close alternative when it could uncover a missing link. Distinguish a concrete lead from a distractor that shares only generic words. If both hops missed one branch, target that branch directly instead of repeating the successful one. A strongly inferred name may be a tentative lead, not evidence. Don't introduce new background entities just to explain a discrepancy.\n\nOutput two or three compact lines:\nFinal BM25 query (use as written): <one short keyword string>. One distinctive missing title can stand alone. For an ambiguous name use its exact qualifier or a discriminating alias, role, linked name, or year likely to occur in its page. For two essential missing pages, include both distinctive names if known; otherwise use the known missing title and the strongest clue to its neighbor. Prefer exact titles and names over generic fact-checking words. Omit covered anchors unless they disambiguate a target. If no specific gap is clear, retain a compact chain of the most distinctive linked names instead of guessing an unrelated target.\nStill needed: <missing source page(s) or the unresolved link, with the clue that points to them>.\nOptional source note: <the key retrieved title and what bridge it names, only if useful to the search>.",
+  "create_query_hop3": "Given the fields `claim`, `summary_1`, `summary_2`, produce the fields `query`."
+ },
+ "component": "summarize2",
+ "reason": "Hop 2 often reported a fact without flagging that the named subject’s own article was still missing. This handoff separates mentions and near-match titles from retrieved source pages, preserves exact bridge names even when a claim detail is wrong, and gives hop 3 a short keyword query aimed at the remaining gap.",
+ "components": [
+  "summarize2"
+ ]
+}

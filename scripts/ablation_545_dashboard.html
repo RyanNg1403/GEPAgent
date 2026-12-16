@@ -105,7 +105,7 @@
       <div class="chart" id="chPareto"></div>
     </section>
     <section class="card">
-      <h3>Total Search Spend vs Rollouts</h3>
+      <h3>Search Spend vs First-Stage Calls (including retries)</h3>
       <div class="legend" id="legSpend"></div>
       <div class="chart" id="chSpend"></div>
     </section>
@@ -183,14 +183,14 @@ function renderTable(b) {
   const live = b.live || { status: "waiting", exists: false, rollouts: 0, budget: off.budget, spend_tot: 0, mutations_done: 0, accepted: 0, stall: 0, stall_limit: off.stall_limit };
 
   // Extract live D_test if present
-  const liveTest = live.dtest && (live.dtest[live.name] || live.dtest.agentic_round_robin || live.dtest.round_robin);
-  const paired = live.dtest && live.dtest.paired && (live.dtest.paired.agentic_minus_round_robin || Object.values(live.dtest.paired)[0]);
+  const liveTest = b.comparison?.rr || live.dtest && (live.dtest[live.name] || live.dtest.agentic_round_robin || live.dtest.round_robin);
+  const paired = b.comparison?.paired || live.dtest?.paired?.agentic_minus_round_robin;
 
   const offDtest = off.dtest && off.dtest.mean != null
-    ? `${f3(off.dtest.mean)}${paired ? `<span class="sub">Δ vs RR ${sgn(paired.delta)} [${sgn(paired.ci95[0])}; ${sgn(paired.ci95[1])}]</span>` : `<span class="sub">vs c0 ${sgn(off.dtest.gain)}</span>`}`
+    ? `${f3(off.dtest.mean)}${paired ? `<span class="sub">Δ vs RR ${sgn(paired.delta)} · n=${paired.n}<br>95% CI [${sgn(paired.ci95[0])}, ${sgn(paired.ci95[1])}]</span>` : `<span class="sub">vs c0 ${sgn(off.dtest.gain)}</span>`}`
     : NONE;
   const liveDtest = liveTest && liveTest.mean != null
-    ? `${f3(liveTest.mean)}<span class="sub">vs c0 ${liveTest.gain != null ? sgn(liveTest.gain) : "--"}</span>`
+    ? `${f3(liveTest.mean)}<span class="sub">${liveTest.scored} scored · vs c0 ${liveTest.gain != null ? sgn(liveTest.gain) : "--"}</span>`
     : '<span class="muted">pending</span>';
 
   const offRollDelta = live.exists && live.rollouts > 0 ? `<span class="sub">${pct(off.rollouts, live.rollouts)} vs RR</span>` : "";
@@ -316,7 +316,7 @@ function drawSpend(b) {
       const p = lastAt(s.pts, r);
       return `<span style="color:${s.color}">●</span> ${s.label}: <b>${p ? money(p.tot) : "--"}</b>`;
     });
-    showTip(f, `rollout <b>${r.toLocaleString()}</b><br>${rows.join("<br>")}`, pt.px, pt.py);
+    showTip(f, `call <b>${r.toLocaleString()}</b><br>${rows.join("<br>")}`, pt.px, pt.py);
   });
   hit.addEventListener("pointerleave", () => { f.tip.style.opacity = 0; cross.setAttribute("opacity", 0); });
 }

@@ -50,12 +50,17 @@ Use `--set key=value` (repeatable) with `gepagent run`. Nested settings use dott
 - `stall_limit`: consecutive steps without a new best `D_pareto` mean before stopping (`10` for
   `agentic`, `none` for `original`).
 
-To reproduce the round-robin ablation:
+Use a shared minibatch stream for the IFBench and HoVer round-robin runs. For TutorBench,
+sample from the group that uses the selected prompt. Keep distinct sampling enabled in all three runs.
 
 ```bash
 uv run gepagent run hover --variant agentic --name agentic-rr \
+  --set component_selection=round_robin --set distinct_sampling=true --set minibatch_stream=shared
+uv run gepagent run ifbench --variant agentic --name agentic-rr \
+  --set component_selection=round_robin --set distinct_sampling=true --set minibatch_stream=shared
+uv run gepagent run tutorbench --variant agentic --name agentic-rr \
   --set component_selection=round_robin \
-  --set distinct_sampling=false \
+  --set distinct_sampling=true \
   --set minibatch_stream=per_component
 ```
 

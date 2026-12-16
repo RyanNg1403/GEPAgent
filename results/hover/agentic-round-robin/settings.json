@@ -3,19 +3,22 @@
  "settings": {
   "variant": "agentic",
   "seed": 20261210,
+  "component_selection": "round_robin",
   "minibatch": 20,
   "acceptance_minibatch": 40,
   "minibatch_stream": "shared",
+  "distinct_sampling": true,
   "skip_perfect": true,
   "perfect_score": 1.0,
   "acceptance": "t_test",
   "acceptance_alpha": 0.05,
   "acceptance_margin": 0.0,
+  "epsilon_dominance": 0.0,
+  "best_mean_probability": 0.2,
   "top_n": 1,
   "rollout_budget": 7000,
   "stall_limit": 10,
   "usd_budget": 50.0,
-  "final_top": 1,
   "max_steps": null,
   "pareto_limit": null,
   "memory": true,
@@ -48,8 +51,6 @@
    "model": "gpt-6-luna",
    "effort": "medium",
    "max_output_tokens": 16000
-  },
-  "epsilon_dominance": 0.0,
-  "best_mean_probability": 0.2
+  }
  }
 }
